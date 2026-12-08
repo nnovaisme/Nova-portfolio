@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex, nocache">
+    <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
+    <meta name="baiduspider" content="noindex, nofollow, noarchive">
+    <meta name="bingbot" content="noindex, nofollow, noarchive, noimageindex">
+    <title>Business Operations Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.86.0"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+
+    <style>
+        /* ================= 乐高风格全局设定 ================= */
+        body {
+            font-family: 'Nunito', 'Noto Sans SC', sans-serif;
+            background-color: #0f172a;
+            color: #E2E8F0;
+            overflow-x: hidden;
+        }
+
+        .lego-baseplate {
+            background-color: #0f172a;
+            background-image:
+                radial-gradient(circle at 10px 10px, rgba(255, 255, 255, 0.06) 2px, transparent 2.5px),
+                radial-gradient(circle at 10px 10px, rgba(0, 0, 0, 0.3) 3px, transparent 3.5px),
+                radial-gradient(ellipse 70% 40% at 50% 0%, rgba(0, 85, 191, 0.18) 0%, transparent 65%);
+            background-size: 20px 20px, 20px 20px, 100% 100%;
+        }
+
+        body.lang-zh .en-text { display: none !important; }
+        body.lang-en .zh-text { display: none !important; }
+
+        .lego-btn {
+            background-color: #0055BF;
+            color: white;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 0.6rem 1.5rem;
+            border-radius: 6px;
+            border-bottom: 4px solid #00337A;
+            transition: all 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .lego-btn:active {
+            transform: translateY(4px);
+            border-bottom: 0px solid #00337A;
+            margin-bottom: 4px;
+        }
+        .lego-btn:hover {
+            background-color: #0066E5;
+            box-shadow: 0 0 15px rgba(0, 85, 191, 0.6);
+        }
+
+        .level-badge {
+            background-color: #FFD500;
+            color: #000;
+            font-weight: 900;
+            text-transform: uppercase;
+            padding: 0.35rem 1rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            box-shadow: 0 4px 0 #CCAA00;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .map-path-container {
+            position: absolute;
+            top: 10%;
+            bottom: 5%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .map-path {
+            stroke: rgba(255, 213, 0, 0.3);
+            stroke-width: 4;
+            stroke-dasharray: 12 16;
+            stroke-linecap: square;
+            fill: none;
+            animation: dashScroll 20s linear infinite backwards;
+        }
+        @keyframes dashScroll { to { stroke-dashoffset: -1000; } }
+
+        .map-node { position: relative; z-index: 10; animation: float 6s ease-in-out infinite; }
+        .map-node:nth-child(even) { animation-delay: -3s; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .icon-glow {
+            width: 72px;
+            height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 2px solid #FFD500;
+            box-shadow: 0 6px 0 #CCAA00, 0 0 20px rgba(255, 213, 0, 0.3);
+            color: #FFD500;
+            margin-bottom: 1.5rem;
+        }
+
+        /* ================= 自由落地加速积木 & 彩蛋互动 ================= */
+        /* 置于内容层(z-index: 10)后方，不遮挡前景文字与按钮 */
+        #lego-bg-container {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .brick-wrap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            pointer-events: auto;
+            will-change: transform, opacity;
+            animation-name: legoFall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            padding: 6px;
+            cursor: pointer;
+        }
+
+        .floating-brick {
+            position: relative;
+            width: 42px;
+            height: 20px;
+            background-color: var(--brick-color);
+            border-radius: 3px;
+            opacity: 0.32; /* 背景积木透明度 32%，不与前景抢主次 */
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.28),
+                inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+                2px 4px 10px rgba(0, 0, 0, 0.32);
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+        }
+        .floating-brick::before,
+        .floating-brick::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            width: 12px;
+            height: 5px;
+            background-color: var(--brick-color);
+            border-radius: 2px 2px 0 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        }
+        .floating-brick::before { left: 5px; }
+        .floating-brick::after { right: 5px; }
+
+        /* 鼠标触碰积木时立即暂停下落并高亮，方便精准点击 */
+        .brick-wrap:hover {
+            animation-play-state: paused !important;
+            z-index: 40;
+        }
+        .brick-wrap:hover .floating-brick {
+            opacity: 0.9;
+            transform: scale(1.22);
+            filter: brightness(1.18);
+            box-shadow:
+                inset 0 2px 0 rgba(255, 255, 255, 0.45),
+                0 0 18px rgba(255, 255, 255, 0.5);
+        }
+
+        /* 被点中的积木短暂悬停发光后再消散 */
+        .brick-wrap.is-hit {
+            animation-play-state: paused !important;
+            pointer-events: none;
+            z-index: 45;
+        }
+        .brick-wrap.is-hit .floating-brick {
+            opacity: 1;
+            transform: scale(1.32);
+            filter: brightness(1.32);
+            box-shadow: 0 0 22px rgba(255, 213, 0, 0.78);
+            transition: transform 0.2s ease, opacity 0.26s ease;
+        }
+        .brick-wrap.is-vanishing .floating-brick {
+            opacity: 0;
+            transform: scale(0.4);
+        }
+
+        @keyframes legoFall {
+            0%   { transform: translateY(-12vh) rotate(0deg) scale(var(--brick-scale, 1)); }
+            100% { transform: translateY(112vh) rotate(360deg) scale(var(--brick-scale, 1)); }
+        }
+
+        /* 弹出的三类彩蛋样式：尺寸贴合积木，总时长 1.3 秒，逐渐变透明平滑消失 */
+        .interactive-pop {
+            position: fixed;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: floatUpPop 1.3s linear forwards;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+            will-change: opacity, transform;
+        }
+        @keyframes floatUpPop {
+            0%   { opacity: 0; transform: translate(-50%, -42%) scale(0.55); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+            15%  { opacity: 1; transform: translate(-50%, -64%) scale(1.06); animation-timing-function: ease-out; }
+            28%  { opacity: 1; transform: translate(-50%, -72%) scale(1); animation-timing-function: ease-in-out; }
+            55%  { opacity: 0.72; transform: translate(-50%, -90%) scale(0.99); animation-timing-function: ease-in-out; }
+            80%  { opacity: 0.28; transform: translate(-50%, -108%) scale(0.97); animation-timing-function: ease-out; }
+            100% { opacity: 0; transform: translate(-50%, -124%) scale(0.95); }
+        }
+
+        /* 第一类：动态正向 Emoji（纯图标无文字，多种轻快动效） */
+        .pop-emoji {
+            font-size: 34px;
+            line-height: 1;
+            display: inline-block;
+            filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+        }
+        .pop-emoji.anim-wiggle {
+            animation: emojiBounceWiggle 0.48s ease-in-out infinite alternate;
+        }
+        .pop-emoji.anim-hop {
+            animation: emojiHop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+        }
+        .pop-emoji.anim-pulse {
+            animation: emojiPulseSpin 0.55s ease-in-out infinite alternate;
+        }
+        @keyframes emojiBounceWiggle {
+            0%   { transform: rotate(-16deg) scale(0.95); }
+            100% { transform: rotate(16deg) scale(1.12); }
+        }
+        @keyframes emojiHop {
+            0%   { transform: translateY(2px) scale(0.94, 1.06); }
+            100% { transform: translateY(-6px) scale(1.08, 0.96); }
+        }
+        @keyframes emojiPulseSpin {
+            0%   { transform: scale(0.9) rotate(-8deg); }
+            100% { transform: scale(1.18) rotate(8deg); }
+        }
+
+        /* 第二类：4 词内正向祝福短语 */
+        .pop-text {
+            font-size: 13px;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            color: #FFD500;
+            background: rgba(15, 23, 42, 0.94);
+            padding: 5px 12px;
+            border-radius: 7px;
+            border: 1.5px solid #FFD500;
+            box-shadow: 0 4px 0 rgba(196, 162, 0, 0.55), 0 8px 20px rgba(0, 0, 0, 0.45);
+            white-space: nowrap;
+        }
+
+        /* 第三类：积木拼成的乐高畅销产品迷你图（纯积木图案无文字，贴合背景积木尺寸） */
+        .pop-lego-svg {
+            width: 48px;
+            height: 38px;
+            display: block;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.52));
+            animation: modelBob 0.58s ease-in-out infinite alternate;
+        }
+        @keyframes modelBob {
+            0%   { transform: translateY(0) rotate(-4deg) scale(0.97); }
+            100% { transform: translateY(-4px) rotate(4deg) scale(1.06); }
+        }
+
+        /* ================= 信息展示面板 (Modal，关闭按钮固定置顶右上角) ================= */
+        .quest-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 150;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s ease;
+            padding: 1rem;
+        }
+        .quest-modal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .quest-panel {
+            background: #1E293B;
+            border: 3px solid #334155;
+            border-radius: 12px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            width: 100%;
+            max-width: 1000px;
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* 头部固定不滚动，仅内容区滚动 */
+            transform: scale(0.95) translateY(20px);
+            transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        .quest-modal.active .quest-panel {
+            transform: scale(1) translateY(0);
+        }
+
+        .panel-header {
+            flex-shrink: 0;
+            border-bottom: 1px solid #334155;
+            padding: 1.65rem 4.75rem 1.5rem 2.25rem;
+            background: #0F172A;
+            position: relative;
+            z-index: 20;
+        }
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.65rem;
+            background: #E3000B;
+            color: white;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            border-bottom: 4px solid #990000;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, border-bottom-width 0.1s ease, background-color 0.2s ease;
+            z-index: 30;
+        }
+        .close-btn:hover { background: #F5111D; }
+        .close-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 1px;
+        }
+
+        .panel-body {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 2.25rem;
+            color: #CBD5E1;
+            font-size: 0.95rem;
+            line-height: 1.8;
+        }
+        .panel-body::-webkit-scrollbar { width: 8px; }
+        .panel-body::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
+        .panel-body::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .panel-body::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+        .card-dark {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .clean-list { display: flex; flex-direction: column; gap: 0.75rem; }
+        .clean-list li { position: relative; padding-left: 1.25rem; color: #E2E8F0; }
+        .clean-list li::before {
+            content: '■';
+            position: absolute;
+            left: 0;
+            top: 0.15em;
+            color: #FFD500;
+            font-size: 0.7rem;
+        }
+
+        .tag-dark {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            background: rgba(255, 213, 0, 0.1);
+            border: 1px solid rgba(255, 213, 0, 0.3);
+            color: #FFD500;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+        .tag-skill {
+            display: inline-block;
+            padding: 0.22rem 0.68rem;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.26);
+            color: #7DD3FC;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .copy-tip {
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: all 0.3s;
+            color: #4ADE80;
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            display: block;
+            min-height: 1.2em;
+        }
+        .copy-item.is-copied .copy-tip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .pv-photo-wrap {
+            position: relative;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+        .pv-photo {
+            pointer-events: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-user-drag: none;
+        }
+        .pv-shield {
+            position: absolute;
+            inset: 0;
+            z-index: 2;
+            background: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* ================= 原版 AI Agent 团队 3D 架构样式 ================= */
+        .ag-launch {
+            position: relative;
+            z-index: 5;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 32px;
+            padding: 0 12px 0 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .ag-launch:hover {
+            background: #00E5FF;
+            color: #0F172A;
+            border-color: #00E5FF;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(0, 229, 255, 0.35);
+        }
+        .ag-launch-arrow { width: 12px; height: 12px; transition: transform 0.3s ease; }
+        .ag-launch:hover .ag-launch-arrow { transform: translate(2px, -2px); }
+
+        .ag-orb {
+            position: relative;
+            width: 26px;
+            height: 26px;
+            flex: none;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0F172A;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            transition: transform 0.3s ease;
+        }
+        .ag-launch:hover .ag-orb { transform: rotate(-8deg) scale(1.08); }
+        .ag-orb svg { width: 15px; height: 15px; overflow: visible; }
+        .ag-orb .ag-orb-link { stroke: rgba(247, 245, 240, 0.65); }
+        .ag-orb .ag-orb-sat { fill: #38BDF8; animation: agTwinkle 2.4s ease-in-out infinite; }
+        .ag-orb .ag-orb-sat:nth-of-type(2) { animation-delay: -0.8s; }
+        .ag-orb .ag-orb-sat:nth-of-type(3) { animation-delay: -1.6s; }
+        .ag-orb .ag-orb-core { fill: #FF8A1F; }
+        @keyframes agTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        .ag-orb::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            animation: agPing 2.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+            pointer-events: none;
+        }
+        @keyframes agPing {
+            0% { transform: scale(0.9); opacity: 0.85; }
+            100% { transform: scale(1.65); opacity: 0; }
+        }
+
+        /* 3D 弹出层样式 */
+        .ag-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            display: none;
+            color: #F8FAFC;
+            font-family: 'Nunito', 'Noto Sans SC', sans-serif;
+        }
+        .ag-overlay.is-open { display: block; }
+        .ag-veil {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.32s ease;
+        }
+        .ag-overlay.is-visible .ag-veil { opacity: 1; }
+        .ag-chrome {
+            opacity: 0;
+            transform: translateY(-6px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .ag-overlay.is-materialized .ag-chrome { opacity: 1; transform: none; }
+
+        .ag-head { position: absolute; top: 24px; left: 28px; z-index: 5; pointer-events: none; }
+        .ag-head h3 { font-size: 24px; font-weight: 900; letter-spacing: -0.01em; color: #FFFFFF; }
+        .ag-head h3 em { font-style: normal; font-weight: 400; color: #00E5FF; }
+        .ag-head p { margin-top: 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #94A3B8; }
+
+        .ag-close {
+            position: absolute;
+            top: 22px;
+            right: 24px;
+            z-index: 6;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: none;
+            border-bottom: 4px solid #990000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #E3000B;
+            color: #FFFFFF;
+            cursor: pointer;
+            transition: transform 0.15s ease, background-color 0.2s ease;
+        }
+        .ag-close:hover { background: #F5111D; }
+        .ag-close:active { transform: translateY(3px); border-bottom-width: 1px; }
+        .ag-close svg { width: 20px; height: 20px; }
+
+        .ag-legend {
+            position: absolute;
+            left: 50%;
+            bottom: 24px;
+            z-index: 5;
+            transform: translateX(-50%);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 20px;
+            padding: 10px 24px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid #334155;
+            font-size: 12px;
+            font-weight: 700;
+            color: #CBD5E1;
+            white-space: nowrap;
+        }
+        .ag-overlay.is-materialized .ag-legend { transform: translateX(-50%); }
+        .ag-legend span { display: inline-flex; align-items: center; gap: 8px; }
+        .ag-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .ag-dot.o { background: #FF7A00; box-shadow: 0 0 10px #FF7A00; }
+        .ag-dot.b { background: #00A2FF; box-shadow: 0 0 10px #00A2FF; }
+        .ag-dot.d { background: #94A3B8; }
+        .ag-legend .ag-hint { color: #64748B; font-weight: 600; }
+
+        .ag-viewport { position: absolute; inset: 0; z-index: 1; overflow: hidden; cursor: grab; touch-action: none; }
+        .ag-viewport.is-dragging { cursor: grabbing; }
+        .ag-fit { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: scale(var(--ag-k, 0.7)); }
+        .ag-pan { position: absolute; left: 0; top: 0; transform: translate(var(--ag-px, 0px), var(--ag-py, 0px)); }
+        .ag-world {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            filter: blur(4px);
+            transform: scale(0.96);
+            transition: opacity 0.3s ease, filter 0.3s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .ag-overlay.is-materialized .ag-world { opacity: 1; filter: blur(0); transform: scale(1); }
+
+        .ag-scene {
+            position: absolute;
+            left: -1000px;
+            top: -1000px;
+            width: 2000px;
+            height: 2000px;
+            transform: rotateX(65deg) rotateZ(45deg);
+            transform-style: preserve-3d;
+        }
+        .ag-platform {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 162, 255, 0.14) 0%, rgba(0, 162, 255, 0) 70%);
+            border: 1px solid rgba(0, 162, 255, 0.28);
+            box-shadow: 0 0 40px rgba(0, 162, 255, 0.16);
+        }
+        .ag-platform.c {
+            background: radial-gradient(circle, rgba(255, 122, 0, 0.15) 0%, rgba(255, 122, 0, 0) 70%);
+            border-color: rgba(255, 122, 0, 0.35);
+            box-shadow: 0 0 60px rgba(255, 122, 0, 0.24);
+        }
+        .ag-lines { position: absolute; inset: 0; width: 2000px; height: 2000px; pointer-events: none; }
+        .ag-line { stroke: rgba(0, 162, 255, 0.55); stroke-width: 2; stroke-dasharray: 8 6; animation: agFlow 20s linear infinite; }
+        .ag-line.o { stroke: rgba(255, 122, 0, 0.65); stroke-width: 2.5; }
+        @keyframes agFlow { to { stroke-dashoffset: -500; } }
+
+        .ag-node {
+            position: absolute;
+            transform-style: preserve-3d;
+            transform: translate(-50%, -50%) translateZ(10px) rotateZ(-45deg) rotateX(-65deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .ag-node.mgr { transform: translate(-50%, -50%) translateZ(30px) rotateZ(-45deg) rotateX(-65deg); }
+        .ag-fig { width: 78px; height: 86px; margin-bottom: -5px; filter: drop-shadow(0 14px 14px rgba(0, 162, 255, 0.25)); }
+        .ag-node.mgr .ag-fig { width: 98px; height: 108px; filter: drop-shadow(0 15px 20px rgba(255, 122, 0, 0.35)); }
+
+        .ag-card {
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            text-align: center;
+            padding: 10px 18px;
+            border-radius: 6px 14px 6px 6px;
+            background: rgba(30, 41, 59, 0.94);
+            border: 1px solid rgba(0, 162, 255, 0.42);
+            border-left: 4px solid #00A2FF;
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.48);
+        }
+        .ag-card.mgr {
+            border-color: rgba(255, 122, 0, 0.48);
+            border-left: 4px solid #FF7A00;
+            border-radius: 12px;
+            padding: 14px 24px;
+            background: rgba(30, 24, 22, 0.94);
+        }
+        .ag-card.dept {
+            background: rgba(15, 23, 42, 0.94);
+            color: #FFFFFF;
+            border: 1px solid rgba(0, 162, 255, 0.38);
+            border-left: 4px solid #00A2FF;
+        }
+        .ag-t-title { font-size: 16px; font-weight: 800; letter-spacing: 0.04em; color: #FF9436; }
+        .ag-t-sub { margin-top: 4px; font-size: 11px; color: #CBD5E1; }
+        .ag-t-no { margin-bottom: 3px; font-size: 10px; font-weight: 700; color: #38BDF8; }
+        .ag-t-dept { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; color: #FFFFFF; }
+        .ag-t-team { margin-bottom: 2px; font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; }
+        .ag-t-agent { font-size: 13px; font-weight: 800; color: #F1F5F9; }
+
+        body.lang-en .ag-card { white-space: normal; max-width: 225px; line-height: 1.3; }
+        body.lang-en .ag-card.dept { max-width: 245px; }
+        body.lang-en .ag-card.mgr { max-width: 300px; }
+
+        @media (max-width: 640px) {
+            .panel-header { padding: 1.25rem 4.25rem 1.25rem 1.25rem; }
+            .panel-body { padding: 1.25rem; }
+            .close-btn { top: 1.1rem; right: 1rem; width: 38px; height: 38px; }
+            .ag-head { top: 18px; left: 16px; }
+            .ag-head h3 { font-size: 19px; }
+            .ag-head p { font-size: 10px; letter-spacing: 0.08em; }
+            .ag-legend { bottom: 14px; padding: 8px 14px; gap: 6px 12px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body class="lang-zh lego-baseplate" data-lang="zh">
+
+    <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="ag-glow-cyan" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="blur" /><feComposite in="SourceGraphic" in2="blur" operator="over" /></filter>
+            <filter id="ag-glow-orange" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="blur" /><feComposite in="SourceGraphic" in2="blur" operator="over" /></filter>
+            <linearGradient id="ag-ai-body" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(0, 180, 255, 0.8)"/><stop offset="100%" stop-color="rgba(0, 80, 200, 0.2)"/></linearGradient>
+            <linearGradient id="ag-org-body" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="rgba(255, 140, 0, 0.8)"/><stop offset="100%" stop-color="rgba(200, 60, 0, 0.2)"/></linearGradient>
+            <g id="ag-human-cyan">
+                <ellipse cx="50" cy="100" rx="35" ry="10" fill="rgba(0, 162, 255, 0.3)" filter="url(#ag-glow-cyan)"/>
+                <path d="M50,10 C58,10 62,18 56,26 C72,28 80,38 82,55 C83,68 73,65 73,55 L71,45 C73,60 75,85 68,95 C62,105 54,85 50,75 C46,85 38,105 32,95 C25,85 27,60 29,45 L27,55 C27,65 17,68 18,55 C20,38 28,28 44,26 C38,18 42,10 50,10 Z" fill="url(#ag-ai-body)" stroke="#00ffff" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+            <g id="ag-human-orange">
+                <ellipse cx="50" cy="100" rx="40" ry="12" fill="rgba(255, 122, 0, 0.3)" filter="url(#ag-glow-orange)"/>
+                <path d="M50,10 C58,10 62,18 56,26 C72,28 80,38 82,55 C83,68 73,65 73,55 L71,45 C73,60 75,85 68,95 C62,105 54,85 50,75 C46,85 38,105 32,95 C25,85 27,60 29,45 L27,55 C27,65 17,68 18,55 C20,38 28,28 44,26 C38,18 42,10 50,10 Z" fill="url(#ag-org-body)" stroke="#ffb000" stroke-width="2.5" stroke-linejoin="round"/>
+            </g>
+        </defs>
+    </svg>
+
+    <!-- 动态互动自由落地积木层（位于内容层后方，32% 透明度） -->
+    <div id="lego-bg-container" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 px-6 md:px-10 py-4 flex justify-between items-center backdrop-blur-md bg-[#0B1224]/85 border-b border-[#1E293B]">
+        <a href="#" class="font-black text-xl md:text-2xl tracking-widest flex items-center gap-3 text-white">
+            <span class="w-8 h-8 bg-[#E3000B] rounded-sm flex items-center justify-center text-sm shadow-[0_3px_0_#990000]">N</span>
+            <span data-pv="77yJQVZPTu+8iOa9vOagqeWRqA=="></span>
+        </a>
+        <div class="flex items-center gap-5 md:gap-7">
+            <nav class="hidden md:flex items-center gap-6 text-[13px] font-bold tracking-wider uppercase text-[#94A3B8]">
+                <button type="button" onclick="openModal('modal-about')" class="hover:text-[#FFD500] transition-colors cursor-pointer"><span class="zh-text">关于我</span><span class="en-text">About Me</span></button>
+                <button type="button" onclick="openModal('modal-skills')" class="hover:text-[#FFD500] transition-colors cursor-pointer"><span class="zh-text">核心技能</span><span class="en-text">Skills</span></button>
+                <button type="button" onclick="openModal('modal-exp')" class="hover:text-[#FFD500] transition-colors cursor-pointer"><span class="zh-text">工作经历</span><span class="en-text">Experience</span></button>
+                <button type="button" onclick="openModal('modal-proj')" class="hover:text-[#FFD500] transition-colors cursor-pointer"><span class="zh-text">项目经历</span><span class="en-text">Projects</span></button>
+                <a href="#contact" class="hover:text-[#FFD500] transition-colors"><span class="zh-text">联系我</span><span class="en-text">Contact</span></a>
+            </nav>
+            <button type="button" onclick="toggleLanguage()" id="langBtn" class="lego-btn !py-1.5 !px-3.5 text-xs">EN</button>
+        </div>
+    </header>
+
+    <!-- Main Map（文案原封不动保留） -->
+    <main class="relative w-full min-h-screen pt-32 pb-32 flex flex-col items-center z-10 pointer-events-none">
+        <div class="map-path-container hidden md:block">
+            <svg width="400" height="1600" viewBox="0 0 400 1600" preserveAspectRatio="none">
+                <path class="map-path" d="M 200 0 C 200 200, 350 300, 350 450 C 350 600, 50 750, 50 900 C 50 1050, 350 1200, 350 1350 C 350 1500, 200 1600, 200 1600" />
+            </svg>
+        </div>
+
+        <div class="text-center mb-32 map-node flex flex-col items-center px-4 pointer-events-auto">
+            <div class="text-[#FFD500] font-bold tracking-widest mb-2 uppercase zh-text">Hi, 我是</div>
+            <div class="text-[#FFD500] font-bold tracking-widest mb-2 uppercase en-text">Hi, I'm</div>
+            <h1 class="text-6xl md:text-8xl font-black text-white mb-4 tracking-tight drop-shadow-lg"><span class="zh-text" data-pv="5r285qCp5ZGo"></span><span class="en-text" data-pv="YXZvTg=="></span></h1>
+            <h2 class="text-xl md:text-2xl text-[#94A3B8] font-bold mb-6">
+                <span class="zh-text">国际商业与业务运营</span>
+                <span class="en-text">International Business &amp; Commercial Operations</span>
+            </h2>
+            <p class="text-sm tracking-widest text-[#64748B] uppercase max-w-md leading-relaxed">
+                <span class="zh-text">结构化思考 · 坚韧执行 · 商业成果</span>
+                <span class="en-text">Structured Thinking · Resilient Execution · Commercial Impact</span>
+            </p>
+        </div>
+
+        <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 mb-32 px-6 map-node">
+            <div class="hidden md:block"></div>
+            <div class="flex flex-col items-start text-left pl-0 md:pl-12 pointer-events-auto">
+                <span class="level-badge">PHASE 01</span>
+                <div class="icon-glow"><i data-lucide="user" class="w-8 h-8"></i></div>
+                <h3 class="text-3xl font-black text-white mb-3"><span class="zh-text">专业背景</span><span class="en-text">Professional Profile</span></h3>
+                <p class="text-[#94A3B8] mb-6 max-w-sm leading-relaxed">
+                    <span class="zh-text">近10年跨境商业经验，涵盖成熟业务经营、商品体系建设与团队管理。</span>
+                    <span class="en-text">Nearly 10 years in e-commerce, spanning category operations and team leadership.</span>
+                </p>
+                <button type="button" class="lego-btn" onclick="openModal('modal-about')">
+                    <span class="zh-text">查看背景资料 &gt;</span><span class="en-text">VIEW PROFILE &gt;</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 mb-32 px-6 map-node">
+            <div class="flex flex-col items-end text-right pr-0 md:pr-12 pointer-events-auto">
+                <span class="level-badge">PHASE 02</span>
+                <div class="icon-glow"><i data-lucide="blocks" class="w-8 h-8"></i></div>
+                <h3 class="text-3xl font-black text-white mb-3"><span class="zh-text">能力矩阵</span><span class="en-text">Core Competencies</span></h3>
+                <p class="text-[#94A3B8] mb-6 max-w-sm leading-relaxed">
+                    <span class="zh-text">专业技能与底层业务方法，从商业策略到 AI 数字团队管理框架。</span>
+                    <span class="en-text">Business methodologies from commercial strategy to AI team frameworks.</span>
+                </p>
+                <button type="button" class="lego-btn" onclick="openModal('modal-skills')">
+                    <span class="zh-text">查看能力模型 &gt;</span><span class="en-text">VIEW COMPETENCIES &gt;</span>
+                </button>
+            </div>
+            <div class="hidden md:block"></div>
+        </div>
+
+        <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 mb-32 px-6 map-node">
+            <div class="hidden md:block"></div>
+            <div class="flex flex-col items-start text-left pl-0 md:pl-12 pointer-events-auto">
+                <span class="level-badge">PHASE 03</span>
+                <div class="icon-glow"><i data-lucide="briefcase" class="w-8 h-8"></i></div>
+                <h3 class="text-3xl font-black text-white mb-3"><span class="zh-text">履历轨迹</span><span class="en-text">Career Journey</span></h3>
+                <p class="text-[#94A3B8] mb-6 max-w-sm leading-relaxed">
+                    <span class="zh-text">我的职业路径、商业实践与历年成长轨迹，详细展现每一段业务历程。</span>
+                    <span class="en-text">My career path, business practices, and detailed professional timeline.</span>
+                </p>
+                <button type="button" class="lego-btn" onclick="openModal('modal-exp')">
+                    <span class="zh-text">查看完整履历 &gt;</span><span class="en-text">VIEW FULL HISTORY &gt;</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 mb-32 px-6 map-node">
+            <div class="flex flex-col items-end text-right pr-0 md:pr-12 pointer-events-auto">
+                <span class="level-badge">PHASE 04</span>
+                <div class="icon-glow"><i data-lucide="target" class="w-8 h-8"></i></div>
+                <h3 class="text-3xl font-black text-white mb-3"><span class="zh-text">商业实战</span><span class="en-text">Selected Cases</span></h3>
+                <p class="text-[#94A3B8] mb-6 max-w-sm leading-relaxed">
+                    <span class="zh-text">战略与落地的实际商业战役与核心成果，包含从0到1的业务拆解。</span>
+                    <span class="en-text">Actual business battles and core achievements, detailing 0-to-1 executions.</span>
+                </p>
+                <button type="button" class="lego-btn" onclick="openModal('modal-proj')">
+                    <span class="zh-text">查看项目详情 &gt;</span><span class="en-text">VIEW CASE STUDIES &gt;</span>
+                </button>
+            </div>
+            <div class="hidden md:block"></div>
+        </div>
+
+        <div id="contact" class="w-full max-w-4xl flex flex-col items-center text-center mt-12 map-node px-6 pointer-events-auto scroll-mt-24">
+            <span class="level-badge !bg-[#E3000B] !text-white !shadow-[0_4px_0_#990000]">LET'S CONNECT</span>
+            <div class="icon-glow !border-[#E3000B] !text-[#E3000B] !shadow-[0_6px_0_#990000]">
+                <i data-lucide="mail" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-4xl font-black text-white mb-4"><span class="zh-text">期待合作！</span><span class="en-text">Let's Work Together!</span></h3>
+            <p class="text-[#94A3B8] mb-8 max-w-md">
+                <span class="zh-text">期待与您交流，探讨如何把复杂业务转化为实际成果。</span>
+                <span class="en-text">Let's turn complex business challenges into measurable results.</span>
+            </p>
+            <button type="button" class="copy-item bg-[#1E293B] border border-[#334155] rounded-lg p-6 hover:border-[#00E5FF] transition-colors cursor-pointer" data-pv-copy="bW9jLmtvb2x0dW9AZW1zaWF2b25u" aria-label="Copy email">
+                <div class="text-xs text-[#94A3B8] uppercase font-bold mb-2"><span class="zh-text">点击复制邮箱</span><span class="en-text">Click to Copy Email</span></div>
+                <div class="text-2xl font-bold text-white tracking-wide" data-pv="bW9jLmtvb2x0dW9AZW1zaWF2b25u"></div>
+                <span class="copy-tip" aria-live="polite"><span class="zh-text">✓ 复制成功，请联系我吧~</span><span class="en-text">✓ Copied! Feel free to reach out~</span></span>
+            </button>
+        </div>
+    </main>
+
+    <!-- ==================== 详情弹窗 (模态框，红色 X 固定在右上角不随滚动) ==================== -->
+
+    <!-- Modal 01: Profile -->
+    <div id="modal-about" class="quest-modal" role="dialog" aria-modal="true" aria-labelledby="title-about">
+        <div class="quest-panel">
+            <div class="panel-header">
+                <span class="level-badge !mb-2">PHASE 01</span>
+                <h2 id="title-about" class="text-2xl md:text-3xl font-black text-white"><span class="zh-text">专业背景 (关于我)</span><span class="en-text">Professional Profile (About Me)</span></h2>
+                <button type="button" class="close-btn" onclick="closeModal('modal-about')" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="panel-body">
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+                    <div class="md:col-span-4">
+                        <div class="pv-photo-wrap aspect-[4/5] w-full bg-[#334155] rounded-lg overflow-hidden border-4 border-[#0F172A] shadow-lg mb-6">
+                            <img src="./assets/portrait.jpg" alt="Profile Portrait" class="pv-photo w-full h-full object-cover object-top" draggable="false" loading="lazy" decoding="async">
+                            <div class="pv-shield" aria-hidden="true"></div>
+                        </div>
+                        <div class="card-dark !mb-0">
+                            <h4 class="text-[#FFD500] font-bold uppercase mb-4 text-sm"><span class="zh-text">基础信息</span><span class="en-text">Basic Info</span></h4>
+                            <div class="grid grid-cols-1 gap-3 text-sm">
+                                <div class="flex justify-between gap-3"><span class="text-[#94A3B8] zh-text">出生日期</span><span class="text-[#94A3B8] en-text">Birth</span><span class="text-white font-bold" data-pv="NTAuNTk5MQ=="></span></div>
+                                <div class="flex justify-between gap-3"><span class="text-[#94A3B8] zh-text">所在城市</span><span class="text-[#94A3B8] en-text">City</span><span class="text-white font-bold zh-text">广州 / 上海</span><span class="text-white font-bold en-text">Guangzhou / Shanghai</span></div>
+                                <div class="flex justify-between gap-3"><span class="text-[#94A3B8] zh-text">电子邮箱</span><span class="text-[#94A3B8] en-text">Email</span><span class="text-white font-bold break-all text-right" data-pv="bW9jLmtvb2x0dW9AZW1zaWF2b25u"></span></div>
+                                <div class="flex justify-between gap-3"><span class="text-[#94A3B8] zh-text">职业状态</span><span class="text-[#94A3B8] en-text">Status</span><span class="text-white font-bold zh-text">随时到岗</span><span class="text-white font-bold en-text">Available Immediately</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-8">
+                        <h3 class="text-2xl font-bold text-white mb-4"><span class="zh-text">Hi, :) <span data-pv="44CC5aiD6K+65piv5oiR"></span></span><span class="en-text">Hi, :) <span data-pv="LmF2b04gbSdJ"></span></span></h3>
+                        <p class="mb-8 text-[15px]"><span class="zh-text">近10年跨境商业经验，涵盖成熟业务经营、商品体系建设与团队管理；具备规模化品类运营及从0到1开拓市场、验证商业模式的实践。擅长识别机会、拆解问题，整合产品、供应链、数据与团队资源，推动业务落地并创造成果。</span><span class="en-text">With nearly 10 years in e-commerce, my experience spans category operations, merchandising systems and team leadership. I have scaled established businesses and built new-market ventures from the ground up. Skilled in identifying opportunities, structuring complex challenges and aligning products, supply chains and teams to deliver measurable business results.</span></p>
+
+                        <div class="card-dark mb-6">
+                            <h4 class="text-[#FFD500] font-bold uppercase mb-5 text-sm"><span class="zh-text">教育背景</span><span class="en-text">Education</span></h4>
+                            <div class="mb-5 border-b border-[#334155] pb-4">
+                                <div class="font-bold text-lg text-white mb-1"><span class="zh-text">广东外语外贸大学</span><span class="en-text">Guangdong University of Foreign Studies</span></div>
+                                <div class="text-[15px] text-[#94A3B8]"><span class="zh-text">硕士｜国际MBA（全英教学，在职攻读，已获双证）</span><span class="en-text">Master's Degree | International MBA (English-taught, Part-time)</span></div>
+                                <div class="text-xs text-[#64748B] mt-1">2023.09 - 2026.06</div>
+                            </div>
+                            <div>
+                                <div class="font-bold text-lg text-white mb-1"><span class="zh-text">广东农工商职业技术学院</span><span class="en-text">Guangdong AIB Polytechnic College</span></div>
+                                <div class="text-[15px] text-[#94A3B8]"><span class="zh-text">大专｜商务英语</span><span class="en-text">Associate Degree | Business English</span></div>
+                                <div class="text-xs text-[#64748B] mt-1">2014.09 - 2017.06</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="card-dark !mb-0">
+                                <h4 class="text-[#FFD500] font-bold uppercase mb-4 text-sm"><span class="zh-text">证书与资质</span><span class="en-text">Certificates</span></h4>
+                                <ul class="clean-list text-sm">
+                                    <li><span class="zh-text">剑桥商务英语证书（BEC Vantage）</span><span class="en-text">Business English Certificate (BEC Vantage)</span></li>
+                                    <li><span class="zh-text">大学英语六级（CET-6）</span><span class="en-text">College English Test Band 6 (CET-6)</span></li>
+                                    <li><span class="zh-text">大学英语四级（CET-4）</span><span class="en-text">College English Test Band 4 (CET-4)</span></li>
+                                    <li><span class="zh-text">机动车驾驶证 (C2)</span><span class="en-text">Driver's License</span></li>
+                                </ul>
+                            </div>
+                            <div class="card-dark !mb-0">
+                                <h4 class="text-[#FFD500] font-bold uppercase mb-4 text-sm"><span class="zh-text">语言能力</span><span class="en-text">Languages</span></h4>
+                                <div class="flex flex-col gap-4 text-sm">
+                                    <div><span class="font-bold text-white"><span class="zh-text">中文 / Mandarin Chinese</span><span class="en-text">Mandarin Chinese</span></span> <span class="text-[#94A3B8] ml-2"><span class="zh-text">母语</span><span class="en-text">Native</span></span></div>
+                                    <div><span class="font-bold text-white"><span class="zh-text">英文 / English</span><span class="en-text">English</span></span> <span class="text-[#94A3B8] ml-2"><span class="zh-text">可适应全英文工作环境</span><span class="en-text">Professional Working Proficiency</span></span></div>
+                                    <div><span class="font-bold text-white"><span class="zh-text">西班牙文 / Spanish</span><span class="en-text">Spanish</span></span> <span class="text-[#94A3B8] ml-2"><span class="zh-text">基础</span><span class="en-text">Basic</span></span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 02: Competencies -->
+    <div id="modal-skills" class="quest-modal" role="dialog" aria-modal="true" aria-labelledby="title-skills">
+        <div class="quest-panel">
+            <div class="panel-header">
+                <span class="level-badge !mb-2">PHASE 02</span>
+                <h2 id="title-skills" class="text-2xl md:text-3xl font-black text-white"><span class="zh-text">能力矩阵 (核心技能)</span><span class="en-text">Core Competencies (Skills)</span></h2>
+                <button type="button" class="close-btn" onclick="closeModal('modal-skills')" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="panel-body">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="card-dark !mb-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold tracking-widest text-[#38BDF8]">01 / 04</span>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#FFD500]"><span class="zh-text">关键指标</span><span class="en-text">METRICS</span></span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1"><span class="zh-text">商业策略与经营决策</span><span class="en-text">Commercial Strategy</span></h3>
+                        <div class="text-sm text-[#FFD500] font-bold mb-3"><span class="zh-text">商业判断与 0–1 业务验证</span><span class="en-text">Commercial Planning &amp; 0–1 Validation</span></div>
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="tag-skill"><span class="zh-text">市场机会分析</span><span class="en-text">Market Ops</span></span>
+                            <span class="tag-skill"><span class="zh-text">用户需求判断</span><span class="en-text">User Needs</span></span>
+                            <span class="tag-skill"><span class="zh-text">盈利模型</span><span class="en-text">P&amp;L Model</span></span>
+                            <span class="tag-skill"><span class="zh-text">经营复盘</span><span class="en-text">Biz Review</span></span>
+                        </div>
+                        <ul class="clean-list text-[14px]">
+                            <li><span class="zh-text">市场需求： 判断需求是否真实、稳定，识别目标用户与使用场景。</span><span class="en-text">Market Demand: Judge if needs are real and stable, identify target users and scenarios.</span></li>
+                            <li><span class="zh-text">竞争与壁垒： 分析市场容量、竞争格局、进入成本和资源要求。</span><span class="en-text">Competition &amp; Barriers: Analyze capacity, landscape, entry costs, and resources.</span></li>
+                            <li><span class="zh-text">商业模型： 核算采购、物流、平台费用、售后及利润空间，设定测试边界和止损条件。</span><span class="en-text">Business Model: Model costs (procurement, freight, fees, refunds) and set test boundaries.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="card-dark !mb-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold tracking-widest text-[#38BDF8]">02 / 04</span>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#FFD500]"><span class="zh-text">业务规模</span><span class="en-text">SCALE</span></span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1"><span class="zh-text">产品与品类管理</span><span class="en-text">Product &amp; Category</span></h3>
+                        <div class="text-sm text-[#FFD500] font-bold mb-3"><span class="zh-text">数据与用户洞察协同</span><span class="en-text">Merchandising Management</span></div>
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="tag-skill"><span class="zh-text">用户与市场洞察</span><span class="en-text">Insight</span></span>
+                            <span class="tag-skill"><span class="zh-text">商品组合规划</span><span class="en-text">Assortment</span></span>
+                            <span class="tag-skill"><span class="zh-text">SKU分类与标签</span><span class="en-text">SKU Tagging</span></span>
+                            <span class="tag-skill"><span class="zh-text">产品生命周期</span><span class="en-text">Lifecycle</span></span>
+                        </div>
+                        <ul class="clean-list text-[14px]">
+                            <li><span class="zh-text">市场层： 通过数据判断市场规模、竞争强度和成交效率。</span><span class="en-text">Market Layer: Use data to assess market size, competition intensity, and transaction efficiency.</span></li>
+                            <li><span class="zh-text">产品层： 结合用户痛点、使用场景和价格带设计商品组合。</span><span class="en-text">Product Layer: Design assortment based on user pain points, scenarios, and price bands.</span></li>
+                            <li><span class="zh-text">经营层： 根据销售、库存和广告表现持续调整商品矩阵。</span><span class="en-text">Operations Layer: Continuously adjust matrix based on sales, inventory, and ad performance.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="card-dark !mb-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-extrabold tracking-widest text-[#38BDF8]">03 / 04</span>
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-[#FFD500]"><span class="zh-text">业务成效</span><span class="en-text">IMPACT</span></span>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1"><span class="zh-text">供应链管理与质量控制</span><span class="en-text">Supply Chain &amp; Quality</span></h3>
+                        <div class="text-sm text-[#FFD500] font-bold mb-3"><span class="zh-text">供应链协同与运营管理</span><span class="en-text">Supplier Negotiation &amp; QC</span></div>
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="tag-skill"><span class="zh-text">供应商开发</span><span class="en-text">Sourcing</span></span>
+                            <span class="tag-skill"><span class="zh-text">账期商务谈判</span><span class="en-text">Terms &amp; Negs</span></span>
+                            <span class="tag-skill"><span class="zh-text">产品质量改善</span><span class="en-text">QC Turnaround</span></span>
+                            <span class="tag-skill"><span class="zh-text">交付协同</span><span class="en-text">Delivery</span></span>
+                        </div>
+                        <ul class="clean-list text-[14px]">
+                            <li><span class="zh-text">供应商管理： 供应商开发、资源整合、合作关系维护与商务条件谈判。</span><span class="en-text">Supplier Management: Supplier sourcing, resource integration, relationship management, and commercial negotiations.</span></li>
+                            <li><span class="zh-text">供应链协同： 统筹采购、库存、物流与交付，协调跨部门资源，保障业务顺畅运行。</span><span class="en-text">Supply Chain Coordination: Align procurement, inventory, logistics, and delivery to support smooth business operations.</span></li>
+                            <li><span class="zh-text">质量与效率： 推动产品质量改善、供应链流程优化及成本控制，提升交付质量与经营效率。</span><span class="en-text">Quality &amp; Efficiency: Drive product quality improvement, process optimization, and cost control to enhance delivery performance and operational efficiency.</span></li>
+                        </ul>
+                    </div>
+
+                    <div class="card-dark !mb-0 relative">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="text-xs font-extrabold tracking-widest text-[#38BDF8]">04 / 04</span>
+                            <button type="button" class="ag-launch" id="agLaunch" onclick="openAgentTeam(this)" aria-haspopup="dialog" aria-controls="agOverlay">
+                                <span class="ag-orb" aria-hidden="true">
+                                    <svg viewBox="0 0 18 18" fill="none">
+                                        <line class="ag-orb-link" x1="9" y1="9" x2="4" y2="5" stroke-width="1.2"/>
+                                        <line class="ag-orb-link" x1="9" y1="9" x2="14" y2="5.5" stroke-width="1.2"/>
+                                        <line class="ag-orb-link" x1="9" y1="9" x2="9" y2="14.5" stroke-width="1.2"/>
+                                        <circle class="ag-orb-sat" cx="4" cy="5" r="2"/>
+                                        <circle class="ag-orb-sat" cx="14" cy="5.5" r="2"/>
+                                        <circle class="ag-orb-sat" cx="9" cy="14.5" r="2"/>
+                                        <circle class="ag-orb-core" cx="9" cy="9" r="2.6"/>
+                                    </svg>
+                                </span>
+                                <span class="zh-text">AI数字团队</span><span class="en-text">AI Team</span>
+                                <svg class="ag-launch-arrow" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg>
+                            </button>
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-1"><span class="zh-text">AI赋能运营与智能团队</span><span class="en-text">AI-enabled Operations &amp; Team</span></h3>
+                        <div class="text-sm text-[#FFD500] font-bold mb-3"><span class="zh-text">AI数字团队架构</span><span class="en-text">AI Digital Team Architecture</span></div>
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            <span class="tag-skill"><span class="zh-text">AI数字团队架构</span><span class="en-text">AI Digital Team Architecture</span></span>
+                            <span class="tag-skill"><span class="zh-text">Agent协同工作流</span><span class="en-text">Agent Collaboration</span></span>
+                            <span class="tag-skill"><span class="zh-text">业务流程自动化</span><span class="en-text">Workflow Automation</span></span>
+                            <span class="tag-skill"><span class="zh-text">人机协同决策</span><span class="en-text">Human-in-the-Loop</span></span>
+                        </div>
+                        <ul class="clean-list text-[14px]">
+                            <li><span class="zh-text">团队架构： 搭建5大职能部门、14个专业Agent。</span><span class="en-text">Team Structure: Built five functional departments with 14 specialized agents.</span></li>
+                            <li><span class="zh-text">协同分工： 覆盖市场选品、商品数据、内容视觉、定价运营及数据治理。</span><span class="en-text">Functional Coverage: Product research, product data, content and visuals, pricing and operations, and data governance.</span></li>
+                            <li><span class="zh-text">任务执行： 协同完成市场调研、竞品分析、数据采集、Listing本土化及定价分析。</span><span class="en-text">Workflow Tasks: Market research, competitor analysis, data collection, listing localization, and pricing analysis.</span></li>
+                            <li><span class="zh-text">人机协作： 经营者制定标准、审核结果并负责最终决策。</span><span class="en-text">Human Oversight: The business owner sets standards, reviews outputs, and makes final decisions.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 03: Career Journey -->
+    <div id="modal-exp" class="quest-modal" role="dialog" aria-modal="true" aria-labelledby="title-exp">
+        <div class="quest-panel">
+            <div class="panel-header">
+                <span class="level-badge !mb-2">PHASE 03</span>
+                <h2 id="title-exp" class="text-2xl md:text-3xl font-black text-white"><span class="zh-text">履历轨迹 (工作经历)</span><span class="en-text">Career Journey (Experience)</span></h2>
+                <button type="button" class="close-btn" onclick="closeModal('modal-exp')" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="panel-body">
+                <!-- Exp 1 -->
+                <div class="card-dark border-l-4 border-l-[#00E5FF]">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                        <h3 class="text-xl md:text-2xl font-bold text-white"><span class="zh-text">总经理｜俄罗斯Ozon宠物类目</span><span class="en-text">General Manager｜Russia Ozon Pet Category</span></h3>
+                        <span class="text-sm font-bold bg-[rgba(0,229,255,0.1)] text-[#00E5FF] px-3 py-1 rounded whitespace-nowrap"><span class="zh-text">2025.10 – 2026.10</span><span class="en-text">Oct 2025 – Oct 2026</span></span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="text-[15px] font-bold text-[#FFD500]"><span class="zh-text">广州初迹贸易有限公司</span><span class="en-text">Guangzhou Chuji Trading Co., Ltd.</span></div>
+                        <div class="text-xs text-[#94A3B8] mt-0.5"><span class="zh-text">专注俄罗斯市场的跨境电商业务。</span><span class="en-text">A cross-border e-commerce business focused on Russia.</span></div>
+                    </div>
+                    <ul class="clean-list text-[14.5px] mb-5">
+                        <li><span class="zh-text">从零启动并经营俄罗斯Ozon/wildberries宠物用品类目，负责市场与竞品研究、选品、产品组合、供应商沟通、定价、平台运营、库存安排、经营分析及业务复盘，形成从商品选择到销售与盈利的完整经营闭环。半年实现盈利，净利润率25%–35%。</span><span class="en-text">Built a profitable pet-category e-commerce business in Russia from the ground up, using market research to guide product selection, supplier sourcing, and pricing; achieved a 25%–35% net profit margin.</span></li>
+                        <li><span class="zh-text">构建了一套多智能体（Multi-agent）AI 数字团队及工作流程，涵盖市场调研、产品采购、商品信息本地化及运营等环节；明确了各智能体的角色分工与可复用技能，并由人工对产出结果进行审核。</span><span class="en-text">Built a multi-agent AI workflow for market research, product sourcing, listing localization, and operations, defining agent roles and reusable skills with human review of outputs.</span></li>
+                    </ul>
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-[#334155] border-dashed">
+                        <span class="tag-dark"><span class="zh-text">跨境电商业务经营</span><span class="en-text">Cross-Border E-commerce Management</span></span>
+                        <span class="tag-dark"><span class="zh-text">商品选品与市场研究</span><span class="en-text">Product Selection &amp; Market Research</span></span>
+                        <span class="tag-dark"><span class="zh-text">定价与库存管理</span><span class="en-text">Pricing &amp; Inventory Management</span></span>
+                        <span class="tag-dark"><span class="zh-text">AI辅助业务流程优化</span><span class="en-text">AI-Enabled Workflow Optimization</span></span>
+                    </div>
+                </div>
+
+                <!-- Exp 2 -->
+                <div class="card-dark border-l-4 border-l-[#0055BF]">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                        <h3 class="text-xl md:text-2xl font-bold text-white"><span class="zh-text">商品主管｜营销中台</span><span class="en-text">Merchandising Supervisor, Marketing Operations</span></h3>
+                        <span class="text-sm font-bold bg-[rgba(0,85,191,0.2)] text-[#60A5FA] px-3 py-1 rounded whitespace-nowrap"><span class="zh-text">2025.04 – 2025.09</span><span class="en-text">Apr 2025 – Sep 2025</span></span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="text-[15px] font-bold text-[#FFD500]"><span class="zh-text">广州广颖创网络科技有限公司</span><span class="en-text">Guangzhou GrandWing Network Technology Co., Ltd.</span></div>
+                        <div class="text-xs text-[#94A3B8] mt-0.5"><span class="zh-text">大型跨境电商企业，提供商品开发与运营支持。</span><span class="en-text">A large-scale cross-border e-commerce company focused on merchandising and operations.</span></div>
+                    </div>
+                    <ul class="clean-list text-[14.5px] mb-5">
+                        <li><span class="zh-text">围绕百万级SKU商品池建立标签体系及商品矩阵，统一多平台商品数据口径，为五大职能部门提供决策支持。</span><span class="en-text">Developed a product taxonomy and portfolio matrix for a product pool of over one million SKUs, standardizing product data across platforms to support decision-making across five functional departments.</span></li>
+                        <li><span class="zh-text">管理5人产品开发团队，建立商品调研、开发及落地流程，推动跨部门协作。</span><span class="en-text">Led a five-member product development team, establishing workflows for product research, development, and implementation while driving cross-functional collaboration.</span></li>
+                        <li><span class="zh-text">建立流程SOP并开展团队培训，推动新品开品通过率由64%提升至90%，新品开发完成率达98%。</span><span class="en-text">Established standardized SOPs and delivered team training, increasing the new product development approval rate from 64% to 90% and achieving a 98% project completion rate.</span></li>
+                    </ul>
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-[#334155] border-dashed">
+                        <span class="tag-dark"><span class="zh-text">商品数据体系建设</span><span class="en-text">Product Data Governance</span></span>
+                        <span class="tag-dark"><span class="zh-text">商品分类与矩阵规划</span><span class="en-text">Product Taxonomy &amp; Assortment Architecture</span></span>
+                        <span class="tag-dark"><span class="zh-text">商品开发团队管理</span><span class="en-text">Product Development Team Leadership</span></span>
+                        <span class="tag-dark"><span class="zh-text">流程标准化与跨部门协同</span><span class="en-text">Process Standardization &amp; Cross-functional Collaboration</span></span>
+                    </div>
+                </div>
+
+                <!-- Exp 3 -->
+                <div class="card-dark border-l-4 border-l-[#0055BF]">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                        <h3 class="text-xl md:text-2xl font-bold text-white"><span class="zh-text">创业项目负责人｜东南亚独立创业项目</span><span class="en-text">Business Owner｜Independent Business Venture – Southeast Asia</span></h3>
+                        <span class="text-sm font-bold bg-[rgba(0,85,191,0.2)] text-[#60A5FA] px-3 py-1 rounded whitespace-nowrap"><span class="zh-text">2024.01 – 2025.03</span><span class="en-text">Jan 2024 – Mar 2025</span></span>
+                    </div>
+                    <div class="text-[15px] font-bold text-[#FFD500] mb-4"><span class="zh-text">独立跨境电商创业项目</span><span class="en-text">Independent Cross-border E-commerce Projects</span></div>
+                    <ul class="clean-list text-[14.5px] mb-5">
+                        <li><span class="zh-text">围绕饰品及穆斯林服装开展多品类、多平台市场测试，以方向验证和业务能力积累为主。</span><span class="en-text">Tested accessories and modest-fashion opportunities across multiple channels, focusing on market validation and business development.</span></li>
+                        <li><span class="zh-text">主导WordPress独立站从0到1搭建，参与品牌定位、产品矩阵、视觉识别及渠道规划。</span><span class="en-text">Built a WordPress-based DTC website from the ground up, covering brand positioning, product assortment, visual identity, and channel planning.</span></li>
+                        <li><span class="zh-text">建立市场调研、供应商开发、定价与库存管理流程，为后续俄罗斯电商业务积累方法经验。</span><span class="en-text">Established practical workflows for market research, supplier sourcing, pricing, and inventory management.</span></li>
+                    </ul>
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-[#334155] border-dashed">
+                        <span class="tag-dark"><span class="zh-text">DTC业务搭建与运营</span><span class="en-text">DTC Business Development</span></span>
+                        <span class="tag-dark"><span class="zh-text">品牌定位与产品组合规划</span><span class="en-text">Brand Positioning &amp; Product Assortment Planning</span></span>
+                        <span class="tag-dark"><span class="zh-text">市场调研与商业验证</span><span class="en-text">Market Research &amp; Business Validation</span></span>
+                        <span class="tag-dark"><span class="zh-text">供应商开发与采购管理</span><span class="en-text">Supplier Sourcing &amp; Procurement Management</span></span>
+                    </div>
+                </div>
+
+                <!-- Exp 4 -->
+                <div class="card-dark border-l-4 border-l-[#0055BF]">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                        <h3 class="text-xl md:text-2xl font-bold text-white"><span class="zh-text">商品运营主管</span><span class="en-text">Merchandising Operations Supervisor</span></h3>
+                        <span class="text-sm font-bold bg-[rgba(0,85,191,0.2)] text-[#60A5FA] px-3 py-1 rounded whitespace-nowrap"><span class="zh-text">2023.05 – 2023.12</span><span class="en-text">May 2023 – Dec 2023</span></span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="text-[15px] font-bold text-[#FFD500]"><span class="zh-text">广州伯威逊科技有限公司（POVISON）</span><span class="en-text">Guangzhou Boweixun Technology Co., Ltd. (POVISON)</span></div>
+                        <div class="text-xs text-[#94A3B8] mt-0.5"><span class="zh-text">面向海外市场的家居家具品牌运营企业。</span><span class="en-text">An international home furnishing business behind the POVISON brand.</span></div>
+                    </div>
+                    <ul class="clean-list text-[14.5px] mb-5">
+                        <li><span class="zh-text">从0到1组建并管理10人商品企划团队，负责团队目标拆解、任务分配及培养，建立部门SOP和日常运营管理机制。</span><span class="en-text">Built and led a 10-member merchandising team from the ground up, overseeing goal setting, task allocation, and team development while establishing departmental SOPs and day-to-day operating procedures.</span></li>
+                        <li><span class="zh-text">基于市场及用户需求分析，开拓新场景品类并搭建商品矩阵，推动商品、销售及供应链协同，月业绩增长21.62%。</span><span class="en-text">Expanded into new product categories based on market and customer insights and developed a structured product portfolio, driving cross-functional collaboration across merchandising, sales, and supply chain to achieve 21.62% monthly sales growth.</span></li>
+                        <li><span class="zh-text">协调供应商及内部相关团队优化采购与履约安排，通过供应商谈判和跨部门流程优化，改善业务运营效率。</span><span class="en-text">Coordinated suppliers and internal stakeholders to optimize procurement and fulfillment arrangements, improving operational efficiency through supplier negotiations and cross-functional process optimization.</span></li>
+                    </ul>
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-[#334155] border-dashed">
+                        <span class="tag-dark"><span class="zh-text">商品运营体系搭建</span><span class="en-text">Merchandising Operations Setup</span></span>
+                        <span class="tag-dark"><span class="zh-text">商品生命周期管理</span><span class="en-text">Product Lifecycle Management</span></span>
+                        <span class="tag-dark"><span class="zh-text">品类拓展与商品结构优化</span><span class="en-text">Category Expansion &amp; Assortment Optimization</span></span>
+                        <span class="tag-dark"><span class="zh-text">团队组建与管理</span><span class="en-text">Team Building &amp; Leadership</span></span>
+                    </div>
+                </div>
+
+                <!-- Exp 5 -->
+                <div class="card-dark border-l-4 border-l-[#0055BF] !mb-0">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-2 gap-2">
+                        <h3 class="text-xl md:text-2xl font-bold text-white"><span class="zh-text">品类运营经理（M2）</span><span class="en-text">Category Operations Manager (M2)</span></h3>
+                        <span class="text-sm font-bold bg-[rgba(0,85,191,0.2)] text-[#60A5FA] px-3 py-1 rounded whitespace-nowrap"><span class="zh-text">2017.08 – 2023.02</span><span class="en-text">Aug 2017 – Feb 2023</span></span>
+                    </div>
+                    <div class="mb-4">
+                        <div class="text-[15px] font-bold text-[#FFD500]"><span class="zh-text">广州棒谷科技股份有限公司</span><span class="en-text">Guangzhou Banggood Technology Co., Ltd.</span></div>
+                        <div class="text-xs text-[#94A3B8] mt-0.5"><span class="zh-text">面向全球市场的B2C跨境电商企业。</span><span class="en-text">A global B2C cross-border e-commerce company.</span></div>
+                    </div>
+                    <ul class="clean-list text-[14.5px] mb-5">
+                        <li><span class="zh-text">参与欧美家具业务从0到1建设，负责品类经营，覆盖销售、产品、供应链及物流。2019–2023年个人开发品类累计GMV约5,000万美元，2022年约1,700万美元，位列事业部第一，盈利水平高于同行约10%。</span><span class="en-text">Contributed to building the furniture business in Europe and the U.S. from the ground up, overseeing category operations across sales, product, supply chain, and logistics. Category GMV totaled ~US$50M (2019–2023), including ~US$17M in 2022 (No. 1 in the business unit), with profitability ~10% above peers.</span></li>
+                        <li><span class="zh-text">管理15人品类运营团队，负责目标制定、任务分配、绩效管理及人才培养；5年半内由P2晋升至M2，历经销售、产品、运营及供应链岗位。</span><span class="en-text">Led a 15-member team, overseeing goals, task allocation, performance, and talent development. Promoted from P2 to M2 in 5.5 years across sales, product, operations, and supply chain.</span></li>
+                        <li><span class="zh-text">协同产品、供应链、供应商及销售团队，统筹产品开发、采购备货、渠道销售、订单交付及商品生命周期管理，推动渠道GMV年增长20%–35%。</span><span class="en-text">Coordinated product development, sourcing, inventory, sales, and fulfillment, managing product lifecycles and replenishment to drive 20%–35% annual channel GMV growth.</span></li>
+                        <li><span class="zh-text">基于客户反馈及售后数据推动产品质量改善，将独立开发产品退款率由约20%降至约5%。</span><span class="en-text">Used customer feedback and after-sales data to improve product quality, reducing refund rates for independently developed products from ~20% to ~5%.</span></li>
+                        <li><span class="zh-text">主导核心供应商商务谈判，将付款账期由15天延长至60天，并建立独家生产合作，改善采购现金流与供应稳定性。</span><span class="en-text">Negotiated key supplier terms, extending payment cycles from 15 to 60 days and securing exclusive manufacturing partnerships to strengthen cash flow and supply stability.</span></li>
+                    </ul>
+                    <div class="flex flex-wrap gap-2 pt-4 border-t border-[#334155] border-dashed">
+                        <span class="tag-dark"><span class="zh-text">品类策略与业务增长</span><span class="en-text">Category Strategy &amp; Business Growth</span></span>
+                        <span class="tag-dark"><span class="zh-text">商品开发与质量管理</span><span class="en-text">Product Development &amp; Quality Management</span></span>
+                        <span class="tag-dark"><span class="zh-text">供应商管理与商务谈判</span><span class="en-text">Supplier Relationship Management &amp; Commercial Negotiation</span></span>
+                        <span class="tag-dark"><span class="zh-text">跨部门协同与团队管理</span><span class="en-text">Cross-functional Collaboration &amp; Team Leadership</span></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 04: Cases -->
+    <div id="modal-proj" class="quest-modal" role="dialog" aria-modal="true" aria-labelledby="title-proj">
+        <div class="quest-panel">
+            <div class="panel-header">
+                <span class="level-badge !mb-2">PHASE 04</span>
+                <h2 id="title-proj" class="text-2xl md:text-3xl font-black text-white"><span class="zh-text">商业实战 (项目经历)</span><span class="en-text">Selected Cases (Projects)</span></h2>
+                <button type="button" class="close-btn" onclick="closeModal('modal-proj')" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="panel-body">
+                <div class="card-dark">
+                    <span class="tag-dark"><span class="zh-text">2019–2023 | 棒谷科技</span><span class="en-text">2019–2023 | Banggood</span></span>
+                    <h3 class="text-2xl font-bold text-white my-3"><span class="zh-text">电视柜 · 用户旅程与产品交付优化</span><span class="en-text">TV Cabinet · Customer Journey &amp; Product Delivery</span></h3>
+                    <p class="text-[15px] leading-relaxed"><span class="zh-text">参与欧美家具品类从0到1建设，负责品类经营与产品规划，直接管理15人团队，协同市场研究、产品开发、供应链及多平台销售。以电视柜为代表案例，梳理用户从下单、收货、开箱、安装到使用的完整旅程，将用户反馈与售后问题转化为产品要求和出货前验证标准，推动材料、结构、包装、说明书、配件及安装支持多轮改进。电视柜案例退款率由首批约20%降至稳定阶段约5%。家具品类2019–2023年累计GMV约5,000万美元，2022年峰值约1,700万美元，位列事业部第一。</span><span class="en-text">Helped build the furniture category from the ground up, overseeing category operations and product planning while leading a 15-member team. Coordinated market research, product development, supply chain, and multi-channel sales. Using a TV cabinet as a representative case, mapped the customer journey from order and delivery through unboxing, assembly, and use, translating customer feedback and after-sales issues into product requirements and pre-shipment checks. Drove iterative improvements to materials, structure, packaging, instructions, accessories, and assembly support. The TV cabinet refund rate fell from ~20% in the initial batch to ~5% at the stable stage. The wider category recorded ~US$50M in cumulative GMV (2019–2023), peaking at ~US$17M in 2022 and ranking No. 1 in the business unit.</span></p>
+                </div>
+                <div class="card-dark">
+                    <span class="tag-dark"><span class="zh-text">2025 | 广州广颖创网络科技</span><span class="en-text">2025 | Guangzhou GrandWing Co., Ltd.</span></span>
+                    <h3 class="text-2xl font-bold text-white my-3"><span class="zh-text">百万级 SKU 商品中台与标签体系</span><span class="en-text">Merchandising Operations &amp; Tagging Framework for 1M+ SKUs</span></h3>
+                    <p class="text-[15px] leading-relaxed"><span class="zh-text">主导百万级 SKU 商品中台建设，以商品为核心构建分形资产树，从业务场景倒推标签需求。搭建后台标签池与前台场景集协同架构，沉淀静态、动态、推理健康三层标签及三至四层标签树，按活动策划、广告运营、选品开发、库存管理场景组合调用。定义商品价值、渠道价值、用户价值三大类目，完成标签目录设计与字段定义。</span><span class="en-text">Led the development of the company's central Merchandising Operations function, supporting over one million SKUs. Designed a product-centric, fractal asset hierarchy, deriving tagging requirements from business use cases. Established an integrated architecture connecting a shared backend tag repository with front-end, scenario-specific tag sets. Developed a three-layer tagging model covering static, dynamic, and inferred health indicators, structured within a three- to four-level hierarchy. Enabled teams to combine and apply tags across campaign planning, advertising operations, product selection and development, and inventory management. Defined three core value dimensions—product, channel, and customer—and established the corresponding tag taxonomy and field definitions.</span></p>
+                </div>
+                <div class="card-dark !mb-0">
+                    <span class="tag-dark"><span class="zh-text">2025–2026 | 广州初迹贸易有限公司</span><span class="en-text">2025–2026 | Guangzhou Chuji Trading Co., Ltd.</span></span>
+                    <h3 class="text-2xl font-bold text-white my-3"><span class="zh-text">俄罗斯Ozon宠物类目经营与AI数字团队搭建</span><span class="en-text">Russia Ozon Pet Business &amp; AI Agent Team Development</span></h3>
+                    <p class="text-[15px] leading-relaxed"><span class="zh-text">从0到1经营俄罗斯Ozon宠物类目，负责市场调研、选品、供应商、定价、库存及平台运营，实现约25%–35%的净利润率。围绕业务流程搭建AI数字团队，设立5个职能模块、14个专业Agent，覆盖市场与选品、商品数据、内容与视觉、定价与运营、数据治理。整合第三方API、平台数据及俄罗斯本土社媒信息，推动市场研究、商品资料处理、内容本地化、定价分析及数据盘点等环节协同自动化。由业务负责人制定标准、审核结果并执行平台账号操作，通过多Agent协作将单个新品的上架准备时间由约30分钟缩短至数分钟。</span><span class="en-text">Built and operated a Russia-focused pet business on Ozon from the ground up, overseeing market research, product selection, supplier sourcing, pricing, inventory, and marketplace operations, achieving a net profit margin of approximately 25%–35%. Designed an AI-enabled digital team comprising 14 specialized agents across five functions: market research and product selection, product data, content and visual production, pricing and operations, and data governance. Integrated third-party APIs data, and local Russian social insights to automate and coordinate key workflows. Retained human oversight for standards, final reviews, and all marketplace account actions. Reduced preparation time per new product listing from approximately 30 minutes to a few minutes through multi-agent automation.</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 3D AI 数字团队组织架构 ==================== -->
+    <div id="agOverlay" class="ag-overlay" role="dialog" aria-modal="true" aria-labelledby="agTitle" aria-hidden="true">
+        <div class="ag-veil" aria-hidden="true"></div>
+
+        <div class="ag-head ag-chrome">
+            <h3 id="agTitle"><span class="zh-text">AI 数字团队 <em>组织架构</em></span><span class="en-text">AI Agent <em>Organizational Chart</em></span></h3>
+            <p><span class="zh-text">5 大职能部门 · 14 个专业 Agent · 人工终审</span><span class="en-text">5 Functional Departments · 14 Specialized Agents · Final Human Review</span></p>
+        </div>
+
+        <button type="button" class="ag-close ag-chrome" id="agClose" onclick="closeAgentTeam()" aria-label="Close AI Org Chart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+
+        <div class="ag-viewport" id="agViewport">
+            <div class="ag-fit" id="agFit">
+                <div class="ag-pan" id="agPan">
+                    <div class="ag-world" id="agWorld">
+                        <div class="ag-scene" id="agScene"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ag-legend ag-chrome" aria-hidden="true">
+            <span><i class="ag-dot o"></i><span class="zh-text">经营者</span><span class="en-text">Business Owner</span></span>
+            <span><i class="ag-dot d"></i><span class="zh-text">职能部门</span><span class="en-text">Functional Departments</span></span>
+            <span><i class="ag-dot b"></i>AI Agent</span>
+            <span class="ag-hint"><span class="zh-text">拖拽画布可平移视角</span><span class="en-text">Drag to Pan the Canvas</span></span>
+        </div>
+    </div>
+
+    <script>
+        /* ================= 语言切换 ================= */
+        let currentLang = 'zh';
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
+            document.body.setAttribute('data-lang', currentLang);
+            document.body.classList.remove('lang-zh', 'lang-en');
+            document.body.classList.add('lang-' + currentLang);
+            document.getElementById('langBtn').innerText = currentLang === 'zh' ? 'EN' : '中';
+        }
+
+        /* ================= 模态框逻辑 ================= */
+        let activeModalId = null;
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('active');
+            activeModalId = id;
+            document.body.style.overflow = 'hidden';
+            const bodyEl = modal.querySelector('.panel-body');
+            if (bodyEl) bodyEl.scrollTop = 0;
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.remove('active');
+            if (activeModalId === id) activeModalId = null;
+            if (!document.getElementById('agOverlay').classList.contains('is-open')) {
+                document.body.style.overflow = '';
+            }
+        }
+
+        document.querySelectorAll('.quest-modal').forEach((modal) => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal(modal.id);
+            });
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape') return;
+            const ag = document.getElementById('agOverlay');
+            if (ag && ag.classList.contains('is-open')) {
+                window.closeAgentTeam();
+            } else if (activeModalId) {
+                closeModal(activeModalId);
+            }
+        });
+
+        /* ================= 隐私解码、一键复制邮箱与图标初始化 ================= */
+        (function initCore() {
+            const decode = (v) => {
+                const bytes = Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
+                return Array.from(new TextDecoder().decode(bytes)).reverse().join('');
+            };
+            document.querySelectorAll('[data-pv]').forEach((el) => {
+                el.textContent = decode(el.getAttribute('data-pv'));
+                el.removeAttribute('data-pv');
+            });
+            document.title = decode('YXZvTg==') + ' | Business Operations Portfolio';
+            document.querySelectorAll('.pv-photo-wrap, .pv-shield, .pv-photo').forEach((el) => {
+                el.addEventListener('contextmenu', (e) => e.preventDefault());
+                el.addEventListener('dragstart', (e) => e.preventDefault());
+                el.addEventListener('selectstart', (e) => e.preventDefault());
+            });
+
+            function fallbackCopy(text) {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); } catch (e) {}
+                ta.remove();
+            }
+            document.querySelectorAll('.copy-item').forEach((btn) => {
+                const rawAttr = btn.getAttribute('data-pv-copy');
+                if (!rawAttr) return;
+                const text = decode(rawAttr);
+                btn.removeAttribute('data-pv-copy');
+                btn.addEventListener('click', () => {
+                    const done = () => {
+                        document.querySelectorAll('.copy-item.is-copied').forEach((b) => {
+                            if (b !== btn) b.classList.remove('is-copied');
+                        });
+                        btn.classList.add('is-copied');
+                        clearTimeout(btn._t);
+                        btn._t = setTimeout(() => btn.classList.remove('is-copied'), 2200);
+                    };
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(done, () => { fallbackCopy(text); done(); });
+                    } else {
+                        fallbackCopy(text);
+                        done();
+                    }
+                });
+            });
+
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
+        })();
+
+        /* ================= 自由循环落地积木 & 彩蛋互动（32% 透明、停留 1.3 秒渐隐、防重复洗牌库） ================= */
+        (function initInteractiveBricks() {
+            const container = document.getElementById('lego-bg-container');
+            if (!container) return;
+
+            const colors = ['#E3000B', '#FFD500', '#0055BF', '#237841'];
+            const numBricks = 22;
+
+            // 洗牌袋抽取器：整轮抽完前不重复，重新洗牌时也避免与上一个连撞
+            function createDeck(items) {
+                let pool = [];
+                let lastPicked = null;
+                function refill() {
+                    pool = items.slice();
+                    for (let i = pool.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [pool[i], pool[j]] = [pool[j], pool[i]];
+                    }
+                    if (pool.length > 1 && pool[pool.length - 1] === lastPicked) {
+                        const swapIdx = Math.floor(Math.random() * (pool.length - 1));
+                        [pool[pool.length - 1], pool[swapIdx]] = [pool[swapIdx], pool[pool.length - 1]];
+                    }
+                }
+                return function next() {
+                    if (pool.length === 0) refill();
+                    lastPicked = pool.pop();
+                    return lastPicked;
+                };
+            }
+
+            // 第一类：动态正向 Emoji（36 种，纯图标无文字）
+            const emojis = [
+                '💐', '🎆', '🎉', '✨', '🎇', '🌟', '💖', '🎈', '🏆', '🌈', '🌻', '🌷',
+                '🌸', '🍀', '🎊', '🦋', '☀️', '⭐', '💫', '🎁', '🥳', '🚀', '💎', '👑',
+                '🎵', '🎶', '🦄', '🌼', '🌺', '🪄', '🧡', '💛', '💚', '💙', '🫧', '🌠'
+            ];
+            const emojiAnims = ['anim-wiggle', 'anim-hop', 'anim-pulse'];
+
+            // 第二类：4 词以内正向祝福短语（各 32 条，区分中英文，默认以 ！/! 结尾）
+            const phrasesZH = [
+                '好运连连！', '事事顺利！', '心想事成！', '灵感爆棚！',
+                '天天开心！', '前程似锦！', '万事胜意！', '超棒的一天！',
+                '未来可期！', '光芒万丈！', '步步高升！', '顺风顺水！',
+                '活力满满！', '喜事连连！', '笑口常开！', '乘风破浪！',
+                '梦想成真！', '闪闪发光！', '满载而归！', '诸事顺遂！',
+                '元气满满！', '好事发生！', '一帆风顺！', '精彩无限！',
+                '吉星高照！', '一路生花！', '能量满格！', '大放异彩！',
+                '如愿以偿！', '妙趣横生！', '惊喜不断！', '越拼越精彩！'
+            ];
+            const phrasesEN = [
+                'Good Luck!', 'Excellent!', 'Have a good day!', 'Keep Building!',
+                'You Got This!', 'Brilliant!', 'Shine Bright!', 'Awesome Work!',
+                'Stay Inspired!', 'Pure Magic!', 'Dream Big!', 'Play Well!',
+                'Keep Going!', 'So Creative!', 'Amazing Energy!', 'Make It Happen!',
+                'Best Wishes!', 'Simply Wonderful!', 'Way To Go!', 'Keep Smiling!',
+                'Great Vibes!', 'Build Your Dreams!', 'Super Star!', 'Full Speed Ahead!',
+                'Cheers To You!', 'Well Done!', 'Happy Building!', 'You Rock!',
+                'Stay Curious!', 'Pure Joy!', 'Sparkle On!', 'Bright Future!'
+            ];
+
+            // 第三类：用积木拼成的乐高热销产品迷你图（18 款，纯积木造型无文字）
+            const legoModels = [
+                // 1. 花植花束 Botanical Bouquet
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="19" y="23" width="10" height="12" rx="1.5" fill="#0055BF"/>
+                    <rect x="21" y="21" width="6" height="2.5" rx="1" fill="#38BDF8"/>
+                    <rect x="23" y="13" width="2" height="10" fill="#237841"/>
+                    <rect x="16" y="15" width="2" height="8" transform="rotate(-18 16 15)" fill="#237841"/>
+                    <rect x="30" y="15" width="2" height="8" transform="rotate(18 30 15)" fill="#237841"/>
+                    <rect x="19" y="6" width="10" height="7" rx="2" fill="#E3000B"/>
+                    <rect x="21" y="4" width="6" height="2.5" rx="1" fill="#FF6B6B"/>
+                    <rect x="10" y="10" width="8" height="6" rx="1.5" fill="#FFD500"/>
+                    <rect x="30" y="10" width="8" height="6" rx="1.5" fill="#F472B6"/>
+                </svg>`,
+                // 2. 机械组红色超跑 Technic Supercar
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="14" y="12" width="18" height="8" rx="2" fill="#E3000B"/>
+                    <rect x="17" y="10" width="5" height="2.5" rx="1" fill="#E3000B"/>
+                    <rect x="24" y="10" width="5" height="2.5" rx="1" fill="#E3000B"/>
+                    <rect x="6" y="19" width="36" height="8" rx="2" fill="#E3000B"/>
+                    <rect x="16" y="14" width="12" height="5" rx="1" fill="#93C5FD"/>
+                    <rect x="37" y="16" width="5" height="3" rx="1" fill="#1E293B"/>
+                    <circle cx="14" cy="28" r="5" fill="#0F172A" stroke="#CBD5E1" stroke-width="2"/>
+                    <circle cx="34" cy="28" r="5" fill="#0F172A" stroke="#CBD5E1" stroke-width="2"/>
+                </svg>`,
+                // 3. 霍格沃茨城堡 Hogwarts Castle
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="8" y="19" width="32" height="15" rx="1.5" fill="#D6C7A9"/>
+                    <rect x="9" y="11" width="8" height="23" rx="1" fill="#C7B695"/>
+                    <rect x="31" y="13" width="8" height="21" rx="1" fill="#C7B695"/>
+                    <rect x="19" y="8" width="10" height="26" rx="1" fill="#E5D8BE"/>
+                    <polygon points="13,5 8,11 18,11" fill="#1E3A5F"/>
+                    <polygon points="24,2 18,8 30,8" fill="#1E3A5F"/>
+                    <polygon points="35,7 30,13 40,13" fill="#1E3A5F"/>
+                    <rect x="21.5" y="25" width="5" height="9" rx="2" fill="#475569"/>
+                    <rect x="22" y="13" width="4" height="4" rx="0.8" fill="#FFD500"/>
+                </svg>`,
+                // 4. 土星五号火箭 NASA Saturn V
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <polygon points="24,3 19,11 29,11" fill="#E3000B"/>
+                    <rect x="19" y="11" width="10" height="7" fill="#F8FAFC"/>
+                    <rect x="19" y="18" width="10" height="5" fill="#1E293B"/>
+                    <rect x="19" y="23" width="10" height="6" fill="#F8FAFC"/>
+                    <polygon points="19,24 13,30 19,29" fill="#E3000B"/>
+                    <polygon points="29,24 35,30 29,29" fill="#E3000B"/>
+                    <rect x="22" y="13" width="4" height="3" rx="1" fill="#38BDF8"/>
+                    <polygon points="21,29 24,36 27,29" fill="#FFD500"/>
+                </svg>`,
+                // 5. 千年隼号 Millennium Falcon
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <ellipse cx="22" cy="20" rx="15" ry="11" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5"/>
+                    <rect x="30" y="13" width="12" height="5" rx="1" fill="#CBD5E1"/>
+                    <rect x="30" y="22" width="12" height="5" rx="1" fill="#CBD5E1"/>
+                    <rect x="14" y="16" width="10" height="8" rx="2" fill="#94A3B8"/>
+                    <circle cx="19" cy="20" r="2.2" fill="#334155"/>
+                    <rect x="26" y="27" width="8" height="3.5" rx="1.5" fill="#94A3B8"/>
+                    <rect x="8" y="17" width="3" height="6" rx="1" fill="#38BDF8"/>
+                </svg>`,
+                // 6. 经典积木屋 Classic Brick House
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="11" y="17" width="26" height="16" rx="1.5" fill="#FFD500"/>
+                    <polygon points="24,5 8,17 40,17" fill="#E3000B"/>
+                    <rect x="30" y="7" width="4.5" height="6" fill="#0055BF"/>
+                    <rect x="21" y="23" width="6" height="10" rx="1" fill="#0055BF"/>
+                    <rect x="14" y="21" width="5" height="5" rx="0.8" fill="#FFFFFF"/>
+                    <rect x="29" y="21" width="5" height="5" rx="0.8" fill="#FFFFFF"/>
+                </svg>`,
+                // 7. 樱花盆景树 Bonsai Tree
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="12" y="26" width="24" height="7" rx="1.5" fill="#1E293B"/>
+                    <rect x="15" y="24" width="18" height="2.5" rx="1" fill="#475569"/>
+                    <rect x="22" y="15" width="4" height="10" rx="1" fill="#7C4A2D"/>
+                    <rect x="16" y="17" width="8" height="3" rx="1" transform="rotate(-22 16 17)" fill="#7C4A2D"/>
+                    <rect x="10" y="9" width="12" height="7" rx="3" fill="#F472B6"/>
+                    <rect x="18" y="5" width="14" height="8" rx="3.5" fill="#F9A8D4"/>
+                    <rect x="27" y="10" width="11" height="7" rx="3" fill="#EC4899"/>
+                    <circle cx="15" cy="11" r="1.4" fill="#FFF1F2"/>
+                    <circle cx="25" cy="8" r="1.4" fill="#FFF1F2"/>
+                </svg>`,
+                // 8. 泰坦尼克号邮轮 Titanic
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <polygon points="4,25 44,25 40,33 8,33" fill="#1E293B"/>
+                    <rect x="8" y="29" width="32" height="3.5" rx="1" fill="#E3000B"/>
+                    <rect x="10" y="20" width="28" height="5" rx="1" fill="#F8FAFC"/>
+                    <rect x="13" y="12" width="4" height="8" rx="0.8" fill="#F59E0B"/>
+                    <rect x="13" y="11" width="4" height="2.2" fill="#0F172A"/>
+                    <rect x="20" y="12" width="4" height="8" rx="0.8" fill="#F59E0B"/>
+                    <rect x="20" y="11" width="4" height="2.2" fill="#0F172A"/>
+                    <rect x="27" y="12" width="4" height="8" rx="0.8" fill="#F59E0B"/>
+                    <rect x="27" y="11" width="4" height="2.2" fill="#0F172A"/>
+                    <rect x="33" y="13" width="3.5" height="7" rx="0.8" fill="#F59E0B"/>
+                    <rect x="33" y="12" width="3.5" height="2" fill="#0F172A"/>
+                </svg>`,
+                // 9. 埃菲尔铁塔 Eiffel Tower
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="23" y="3" width="2" height="6" fill="#94A3B8"/>
+                    <polygon points="24,7 20,16 28,16" fill="#64748B"/>
+                    <rect x="18" y="16" width="12" height="3" rx="0.8" fill="#94A3B8"/>
+                    <polygon points="20,19 28,19 32,26 16,26" fill="#64748B"/>
+                    <rect x="14" y="25" width="20" height="3" rx="0.8" fill="#94A3B8"/>
+                    <polygon points="16,28 21,28 18,35 11,35" fill="#475569"/>
+                    <polygon points="27,28 32,28 37,35 30,35" fill="#475569"/>
+                    <path d="M19 35 Q24 29 29 35" stroke="#94A3B8" stroke-width="2" fill="none"/>
+                </svg>`,
+                // 10. 经典乐高笑脸小人仔头 Minifigure Head
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="19" y="4" width="10" height="5" rx="1.5" fill="#EAB308"/>
+                    <rect x="12" y="9" width="24" height="21" rx="7" fill="#FFD500"/>
+                    <rect x="17" y="30" width="14" height="4" rx="1.5" fill="#CA8A04"/>
+                    <circle cx="19.5" cy="18" r="2.2" fill="#0F172A"/>
+                    <circle cx="28.5" cy="18" r="2.2" fill="#0F172A"/>
+                    <path d="M18.5 23.5 Q24 28 29.5 23.5" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                </svg>`,
+                // 11. 机械组蓝色F1赛车 Technic F1 Car
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="5" y="14" width="5" height="9" rx="1" fill="#0055BF"/>
+                    <rect x="9" y="19" width="28" height="6" rx="2" fill="#0055BF"/>
+                    <rect x="16" y="15" width="13" height="5" rx="2" fill="#38BDF8"/>
+                    <rect x="36" y="21" width="7" height="3.5" rx="1" fill="#FFD500"/>
+                    <circle cx="14" cy="26" r="5" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>
+                    <circle cx="34" cy="26" r="4.6" fill="#0F172A" stroke="#38BDF8" stroke-width="1.8"/>
+                    <circle cx="22" cy="16" r="2" fill="#FFD500"/>
+                </svg>`,
+                // 12. 蒸汽特快火车 Steam Express Train
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="8" y="11" width="13" height="15" rx="1.5" fill="#E3000B"/>
+                    <rect x="6" y="9" width="17" height="3" rx="1" fill="#1E293B"/>
+                    <rect x="11" y="14" width="7" height="5" rx="1" fill="#FFD500"/>
+                    <rect x="21" y="15" width="18" height="11" rx="2" fill="#E3000B"/>
+                    <rect x="33" y="9" width="4.5" height="7" rx="1" fill="#1E293B"/>
+                    <polygon points="39,20 44,26 39,26" fill="#FFD500"/>
+                    <circle cx="15" cy="29" r="4.5" fill="#0F172A" stroke="#FFD500" stroke-width="1.8"/>
+                    <circle cx="26" cy="29.5" r="3.8" fill="#0F172A" stroke="#FFD500" stroke-width="1.6"/>
+                    <circle cx="35" cy="29.5" r="3.8" fill="#0F172A" stroke="#FFD500" stroke-width="1.6"/>
+                </svg>`,
+                // 13. 乐高地球仪 LEGO Ideas Globe
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <circle cx="24" cy="17" r="11" fill="#0055BF"/>
+                    <rect x="17" y="11" width="6" height="5" rx="1.5" fill="#237841"/>
+                    <rect x="25" y="14" width="7" height="6" rx="1.5" fill="#22C55E"/>
+                    <rect x="19" y="19" width="5" height="5" rx="1.5" fill="#237841"/>
+                    <path d="M13 24 A13 13 0 0 0 35 24" stroke="#B45309" stroke-width="2.4" fill="none"/>
+                    <rect x="22" y="28" width="4" height="4" fill="#92400E"/>
+                    <rect x="15" y="32" width="18" height="3.5" rx="1.2" fill="#78350F"/>
+                </svg>`,
+                // 14. 乐高复古拍立得相机 Retro Camera
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="9" y="10" width="30" height="21" rx="3" fill="#F8FAFC"/>
+                    <rect x="9" y="24" width="30" height="7" rx="1.5" fill="#1E293B"/>
+                    <rect x="12" y="7" width="7" height="3.5" rx="1" fill="#E3000B"/>
+                    <rect x="22" y="22" width="4" height="9" fill="#E3000B"/>
+                    <rect x="26" y="22" width="3" height="9" fill="#FFD500"/>
+                    <rect x="29" y="22" width="3" height="9" fill="#0055BF"/>
+                    <circle cx="24" cy="17" r="6.5" fill="#1E293B" stroke="#94A3B8" stroke-width="1.5"/>
+                    <circle cx="24" cy="17" r="3" fill="#38BDF8"/>
+                    <rect x="31" y="12" width="5" height="4" rx="1" fill="#334155"/>
+                </svg>`,
+                // 15. 乐高向日葵盆栽 LEGO Sunflowers
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="18" y="25" width="12" height="10" rx="2" fill="#F8FAFC"/>
+                    <rect x="16" y="23" width="16" height="3" rx="1" fill="#CBD5E1"/>
+                    <rect x="23" y="15" width="2.2" height="9" fill="#237841"/>
+                    <rect x="16" y="18" width="7" height="3" rx="1.5" fill="#22C55E"/>
+                    <rect x="25" y="18" width="7" height="3" rx="1.5" fill="#22C55E"/>
+                    <circle cx="24" cy="11" r="8" fill="#FFD500"/>
+                    <circle cx="24" cy="11" r="4.2" fill="#78350F"/>
+                    <circle cx="24" cy="11" r="1.5" fill="#B45309"/>
+                </svg>`,
+                // 16. 乐高摩天轮 Ferris Wheel
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <polygon points="24,18 14,34 17,34 24,22 31,34 34,34" fill="#94A3B8"/>
+                    <circle cx="24" cy="16" r="11" stroke="#E2E8F0" stroke-width="2" fill="none"/>
+                    <circle cx="24" cy="16" r="2.6" fill="#FFD500"/>
+                    <rect x="21.5" y="3" width="5" height="4" rx="1" fill="#E3000B"/>
+                    <rect x="33" y="14" width="5" height="4" rx="1" fill="#0055BF"/>
+                    <rect x="21.5" y="25" width="5" height="4" rx="1" fill="#237841"/>
+                    <rect x="10" y="14" width="5" height="4" rx="1" fill="#FFD500"/>
+                    <rect x="13" y="6" width="4.5" height="3.5" rx="1" fill="#F472B6"/>
+                    <rect x="30.5" y="6" width="4.5" height="3.5" rx="1" fill="#38BDF8"/>
+                </svg>`,
+                // 17. 乐高海岸灯塔 Motorized Lighthouse
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <rect x="10" y="30" width="28" height="5" rx="2" fill="#0055BF"/>
+                    <polygon points="19,12 29,12 31,30 17,30" fill="#F8FAFC"/>
+                    <rect x="18.3" y="17" width="11.4" height="4" fill="#E3000B"/>
+                    <rect x="17.5" y="24" width="13" height="4" fill="#E3000B"/>
+                    <rect x="19" y="7" width="10" height="5" rx="1" fill="#FFD500"/>
+                    <polygon points="24,3 17,8 31,8" fill="#E3000B"/>
+                    <polygon points="29,8 41,5 41,13 29,11" fill="#FFD500" opacity="0.45"/>
+                </svg>`,
+                // 18. 乐高海盗帆船 Pirate Ship
+                `<svg class="pop-lego-svg" viewBox="0 0 48 38" fill="none">
+                    <polygon points="6,23 42,23 36,33 12,33" fill="#7C4A2D"/>
+                    <rect x="10" y="25" width="28" height="2.5" fill="#FFD500"/>
+                    <rect x="23" y="6" width="2.2" height="17" fill="#92400E"/>
+                    <rect x="14" y="10" width="18" height="10" rx="1.5" fill="#F8FAFC"/>
+                    <rect x="14" y="13" width="18" height="2.5" fill="#E3000B"/>
+                    <rect x="14" y="17" width="18" height="2" fill="#E3000B"/>
+                    <polygon points="25,6 34,8.5 25,11" fill="#1E293B"/>
+                    <circle cx="28" cy="8.5" r="1.1" fill="#FFFFFF"/>
+                </svg>`
+            ];
+
+            // 类别与各项均使用洗牌袋，避免短时间内重复出现
+            const nextCategory = createDeck([0, 1, 2, 0, 1, 2]);
+            const nextEmoji = createDeck(emojis);
+            const nextEmojiAnim = createDeck(emojiAnims);
+            const nextPhraseZH = createDeck(phrasesZH);
+            const nextPhraseEN = createDeck(phrasesEN);
+            const nextModel = createDeck(legoModels);
+
+            function spawnBrick(initialRandomOffset) {
+                const wrap = document.createElement('div');
+                wrap.className = 'brick-wrap';
+
+                const brick = document.createElement('div');
+                brick.className = 'floating-brick';
+                wrap.appendChild(brick);
+                container.appendChild(wrap);
+
+                const configure = (useRandomDelay) => {
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+                    const left = 4 + Math.random() * 90;
+                    const scale = (0.75 + Math.random() * 0.65).toFixed(2);
+                    const duration = (5.5 + Math.random() * 5.0).toFixed(2);
+
+                    wrap.classList.remove('is-hit', 'is-vanishing');
+                    wrap.style.left = `${left}vw`;
+                    wrap.style.setProperty('--brick-color', color);
+                    wrap.style.setProperty('--brick-scale', scale);
+
+                    wrap.style.animation = 'none';
+                    void wrap.offsetWidth;
+                    wrap.style.animation = `legoFall ${duration}s linear infinite`;
+                    if (useRandomDelay) {
+                        wrap.style.animationDelay = `-${(Math.random() * parseFloat(duration)).toFixed(2)}s`;
+                    } else {
+                        wrap.style.animationDelay = '0s';
+                    }
+                };
+
+                configure(initialRandomOffset);
+
+                const handleHit = (e) => {
+                    if (wrap.classList.contains('is-hit')) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const rect = brick.getBoundingClientRect();
+                    const x = rect.left + rect.width / 2;
+                    const y = rect.top + rect.height / 2;
+
+                    // 点中后短暂悬停发光
+                    wrap.classList.add('is-hit');
+
+                    // 弹出三类不重复随机彩蛋（停留 1.3 秒并逐渐变透明消失；Emoji 与乐高迷你图均不配文字）
+                    const pop = document.createElement('div');
+                    pop.className = 'interactive-pop';
+                    pop.style.left = `${x}px`;
+                    pop.style.top = `${y}px`;
+
+                    const category = nextCategory();
+                    if (category === 0) {
+                        const em = nextEmoji();
+                        const animClass = nextEmojiAnim();
+                        pop.innerHTML = `<span class="pop-emoji ${animClass}">${em}</span>`;
+                    } else if (category === 1) {
+                        const phrase = currentLang === 'zh' ? nextPhraseZH() : nextPhraseEN();
+                        pop.innerHTML = `<span class="pop-text">${phrase}</span>`;
+                    } else {
+                        pop.innerHTML = nextModel();
+                    }
+
+                    document.body.appendChild(pop);
+                    setTimeout(() => pop.remove(), 1350);
+
+                    setTimeout(() => wrap.classList.add('is-vanishing'), 380);
+                    setTimeout(() => configure(false), 720);
+                };
+
+                wrap.addEventListener('pointerdown', handleHit);
+            }
+
+            for (let i = 0; i < numBricks; i++) {
+                spawnBrick(true);
+            }
+        })();
+
+        /* ================= 3D AI 数字团队组织架构逻辑 ================= */
+        (function initAgentTeam() {
+            const TEAM = {
+                manager: {
+                    x: 1000, y: 1000,
+                    zh: '经营者（业务负责人）', en: 'Business Owner (Business Lead)',
+                    subZh: '制定标准 · 终审拍板 · 平台账号动作',
+                    subEn: 'Set Standards · Final Review & Approval · Marketplace Account Execution'
+                },
+                depts: [
+                    {
+                        no: '01', x: 500, y: 500, zh: '市场与选品部', en: 'Market Research & Product Selection Department',
+                        agents: [
+                            { x: 300, y: 500, tz: '用户洞察团队', te: 'Customer Insights Team', az: '评价挖掘 Agent', ae: 'Customer Review Mining Agent' },
+                            { x: 500, y: 300, tz: '竞品研究团队', te: 'Competitive Intelligence Team', az: '竞品研究 Agent', ae: 'Competitor Research Agent' },
+                            { x: 300, y: 300, tz: '选品研究团队', te: 'Product Selection Research Team', az: '选品分析 Agent', ae: 'Product Selection Analytics Agent' }
+                        ]
+                    },
+                    {
+                        no: '02', x: 1300, y: 700, zh: '商品数据部', en: 'Product Data Management Department',
+                        agents: [
+                            { x: 1500, y: 700, tz: '主数据治理团队', te: 'Master Data Governance Team', az: '主数据管理 Agent', ae: 'Master Data Management Agent' },
+                            { x: 1300, y: 500, tz: '寻源采集团队', te: 'Sourcing & Procurement Team', az: '采购数据 Agent', ae: 'Procurement Data Agent' },
+                            { x: 1500, y: 500, tz: '上架交付团队', te: 'Listing Operations & Launch Team', az: '上架工程 Agent', ae: 'Listing Engineering Agent' }
+                        ]
+                    },
+                    {
+                        no: '03', x: 1600, y: 1100, zh: '内容与视觉部', en: 'Content & Creative Department',
+                        agents: [
+                            { x: 1800, y: 1100, tz: '视觉资产团队', te: 'Visual Asset Management Team', az: '视觉设计 Agent', ae: 'Visual Design Agent' },
+                            { x: 1600, y: 1300, tz: '合规质检团队', te: 'Compliance & Quality Assurance Team', az: '合规质检 Agent', ae: 'Compliance & Quality Assurance Agent' },
+                            { x: 1800, y: 1300, tz: '本地化内容团队', te: 'Content Localization Team', az: '本地化文案 Agent', ae: 'Localization Copywriting Agent' }
+                        ]
+                    },
+                    {
+                        no: '04', x: 1200, y: 1600, zh: '定价与运营部', en: 'Pricing & Operations Department',
+                        agents: [
+                            { x: 1400, y: 1600, tz: '定价策略团队', te: 'Pricing Strategy Team', az: '定价分析 Agent', ae: 'Pricing Analytics Agent' },
+                            { x: 1200, y: 1800, tz: '促销执行团队', te: 'Promotional Campaign Execution Team', az: '促销运营 Agent', ae: 'Promotion Operations Agent' },
+                            { x: 1400, y: 1800, tz: '知识资产团队', te: 'Knowledge Asset Management Team', az: '知识库管理 Agent', ae: 'Knowledge Base Management Agent' }
+                        ]
+                    },
+                    {
+                        no: '05', x: 600, y: 1200, zh: '数据治理与运营部', en: 'Data Governance & Operations Department',
+                        agents: [
+                            { x: 400, y: 1200, tz: '数据盘查团队', te: 'Data Audit Team', az: '数据盘点 Agent', ae: 'Data Inventory Agent' },
+                            { x: 600, y: 1400, tz: '自动化运维团队', te: 'Automation & IT Operations Team', az: '定时任务 Agent', ae: 'Scheduled Task Agent' }
+                        ]
+                    }
+                ]
+            };
+
+            const AGENT_SPREAD = 1.4;
+            TEAM.depts.forEach((d) => d.agents.forEach((a) => {
+                a.x = d.x + (a.x - d.x) * AGENT_SPREAD;
+                a.y = d.y + (a.y - d.y) * AGENT_SPREAD;
+            }));
+
+            const BOUNDS = (() => {
+                const pts = [TEAM.manager];
+                TEAM.depts.forEach((d) => { pts.push(d); d.agents.forEach((a) => pts.push(a)); });
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                pts.forEach((p) => {
+                    const X = (p.x - p.y) * 0.70710678;
+                    const Y = (p.x + p.y - 2000) * 0.70710678 * 0.42261826;
+                    minX = Math.min(minX, X - 120); maxX = Math.max(maxX, X + 120);
+                    minY = Math.min(minY, Y - 110); maxY = Math.max(maxY, Y + 50);
+                });
+                return { w: maxX - minX, h: maxY - minY, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
+            })();
+            const CENTER_OFFSET = { x: -BOUNDS.cx, y: -BOUNDS.cy + 12 };
+
+            const overlay = document.getElementById('agOverlay');
+            const scene = document.getElementById('agScene');
+            const fitEl = document.getElementById('agFit');
+            const panEl = document.getElementById('agPan');
+            const viewport = document.getElementById('agViewport');
+
+            let built = false;
+            let k = 0.7;
+            let px = CENTER_OFFSET.x;
+            let py = CENTER_OFFSET.y;
+
+            const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const bi = (zh, en) => `<span class="zh-text">${esc(zh)}</span><span class="en-text">${esc(en)}</span>`;
+
+            function buildScene() {
+                if (built) return;
+                const m = TEAM.manager;
+                let html = '';
+                let linesHtml = '';
+
+                html += `<div class="ag-platform c" style="left:${m.x}px;top:${m.y}px;width:300px;height:300px;"></div>`;
+                TEAM.depts.forEach((d) => {
+                    html += `<div class="ag-platform" style="left:${d.x}px;top:${d.y}px;width:150px;height:150px;"></div>`;
+                    linesHtml += `<line class="ag-line o" x1="${m.x}" y1="${m.y}" x2="${d.x}" y2="${d.y}"/>`;
+                    d.agents.forEach((a) => {
+                        linesHtml += `<line class="ag-line" x1="${d.x}" y1="${d.y}" x2="${a.x}" y2="${a.y}"/>`;
+                    });
+                });
+                html += `<svg class="ag-lines" viewBox="0 0 2000 2000" aria-hidden="true">${linesHtml}</svg>`;
+
+                const fig = (variant) => `<svg viewBox="0 0 100 110" class="ag-fig" aria-hidden="true"><use href="#ag-human-${variant}"></use></svg>`;
+                html += `<div class="ag-node mgr" style="left:${m.x}px;top:${m.y}px;">${fig('orange')}<div class="ag-card mgr"><div class="ag-t-title">${bi(m.zh, m.en)}</div><div class="ag-t-sub">${bi(m.subZh, m.subEn)}</div></div></div>`;
+
+                TEAM.depts.forEach((d) => {
+                    html += `<div class="ag-node" style="left:${d.x}px;top:${d.y}px;"><div class="ag-card dept"><div class="ag-t-no">${d.no}</div><div class="ag-t-dept">${bi(d.zh, d.en)}</div></div></div>`;
+                    d.agents.forEach((a) => {
+                        html += `<div class="ag-node" style="left:${a.x}px;top:${a.y}px;">${fig('cyan')}<div class="ag-card"><div class="ag-t-team">${bi(a.tz, a.te)}</div><div class="ag-t-agent">${bi(a.az, a.ae)}</div></div></div>`;
+                    });
+                });
+
+                scene.innerHTML = html;
+                built = true;
+            }
+
+            function applyPan() {
+                panEl.style.setProperty('--ag-px', px + 'px');
+                panEl.style.setProperty('--ag-py', py + 'px');
+            }
+
+            function fit() {
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                k = Math.max(0.36, Math.min(1.12, Math.min((vw * 0.92) / BOUNDS.w, (vh - 150) / BOUNDS.h)));
+                fitEl.style.setProperty('--ag-k', k.toFixed(4));
+                applyPan();
+            }
+
+            window.openAgentTeam = function () {
+                buildScene();
+                px = CENTER_OFFSET.x;
+                py = CENTER_OFFSET.y;
+                overlay.classList.add('is-open');
+                overlay.setAttribute('aria-hidden', 'false');
+                document.body.style.overflow = 'hidden';
+                fit();
+                void overlay.offsetWidth;
+                overlay.classList.add('is-visible', 'is-materialized');
+            };
+
+            window.closeAgentTeam = function () {
+                overlay.classList.remove('is-materialized', 'is-visible');
+                setTimeout(() => {
+                    overlay.classList.remove('is-open');
+                    overlay.setAttribute('aria-hidden', 'true');
+                    if (!activeModalId) document.body.style.overflow = '';
+                }, 320);
+            };
+
+            window.addEventListener('resize', () => {
+                if (overlay.classList.contains('is-open')) fit();
+            });
+
+            let drag = null;
+            viewport.addEventListener('pointerdown', (e) => {
+                drag = { x: e.clientX, y: e.clientY, id: e.pointerId };
+                viewport.setPointerCapture(e.pointerId);
+                viewport.classList.add('is-dragging');
+            });
+            viewport.addEventListener('pointermove', (e) => {
+                if (!drag || drag.id !== e.pointerId) return;
+                px += (e.clientX - drag.x) / k;
+                py += (e.clientY - drag.y) / k;
+                drag.x = e.clientX;
+                drag.y = e.clientY;
+                applyPan();
+            });
+            const endDrag = () => { drag = null; viewport.classList.remove('is-dragging'); };
+            viewport.addEventListener('pointerup', endDrag);
+            viewport.addEventListener('pointercancel', endDrag);
+        })();
+    </script>
+</body>
+</html>
